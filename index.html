@@ -9,9 +9,6 @@
     <meta name="apple-mobile-web-app-title" content="MoliyaNazorat Pro">
     <title>MoliyaNazorat Pro Cloud — Shaxsiy Moliya, Kredit va Qarzlar Tizimi</title>
 
-    <!-- Dinamik PWA Manifest (PWABuilder va o'rnatish uchun) -->
-    <link id="dynamic-manifest" rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22MoliyaNazorat%20Pro%20Cloud%22%2C%22short_name%22%3A%22MoliyaNazorat%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23090d16%22%2C%22theme_color%22%3A%22%234f46e5%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%25234f46e5%27%2F%3E%253Ctext%2520x%3D%2796%27%2520y%3D%27122%27%2520text-anchor%3D%27middle%27%2520font-size%3D%2784%27%2520font-family%3D%27Arial%2Csans-serif%27%2520font-weight%3D%27bold%27%2520fill%3D%27white%27%3EMN%253C%2Ftext%3E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27110%27%2520fill%3D%27%25234f46e5%27%2F%3E%253Ctext%2520x%3D%27256%27%2520y%3D%27320%27%2520text-anchor%3D%27middle%27%2520font-size%3D%27210%27%2520font-family%3D%27Arial%2Csans-serif%27%2520font-weight%3D%27bold%27%2520fill%3D%27white%27%3EMN%253C%2Ftext%3E%253C%2Fsvg%253E%22%2C%22sizes%3D%22512x512%22%2C%22type%3D%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D'>
-
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -33,7 +30,7 @@
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
         body {
@@ -693,16 +690,45 @@
     </footer>
 
     <script>
-        // --- Service Worker (HTTPS muhitda PWA uchun) ---
-        if ('serviceWorker' in navigator && window.isSecureContext) {
-            const swCode = `
-                self.addEventListener('install', (e) => self.skipWaiting());
-                self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-            `;
-            const swBlob = new Blob([swCode], { type: 'application/javascript' });
-            const swUrl = URL.createObjectURL(swBlob);
-            navigator.serviceWorker.register(swUrl).catch(() => {});
-        }
+        // --- Dinamik PWA Manifest va Service Worker (GitHub Pages + Vercel + PWABuilder) ---
+        (function setupPwaSupport() {
+            const makeIcon = (size, fontSize, yPos) => {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" rx="${Math.round(size * 0.22)}" fill="#4f46e5"/><text x="${size / 2}" y="${yPos}" text-anchor="middle" font-size="${fontSize}" font-family="Arial,sans-serif" font-weight="bold" fill="white">MN</text></svg>`;
+                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            };
+
+            const manifestObj = {
+                name: 'MoliyaNazorat Pro Cloud',
+                short_name: 'MoliyaNazorat',
+                description: 'Shaxsiy moliya, kredit va qarzlar nazorati tizimi',
+                start_url: '.',
+                scope: './',
+                display: 'standalone',
+                background_color: '#090d16',
+                theme_color: '#4f46e5',
+                icons: [
+                    { src: makeIcon(192, 84, 122), sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: makeIcon(512, 210, 320), sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestUrl;
+            document.head.appendChild(link);
+
+            if ('serviceWorker' in navigator && window.isSecureContext) {
+                const swCode = `
+                    self.addEventListener('install', () => self.skipWaiting());
+                    self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            }
+        })();
 
         // --- Holat va Konstantalar ---
         const STORAGE_KEY = 'moliya_nazorat_pro_state_v1';
@@ -1018,17 +1044,14 @@
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span><span>Sof qarz holatida</span>`;
             }
 
-            // Badges
             document.getElementById('nav-loans-badge').textContent = state.loans.length;
             document.getElementById('nav-debts-badge').textContent = state.debts.filter(d => d.remaining > 0).length;
 
-            // Alerts
             const banner = document.getElementById('alerts-banner-container');
             const upcomingCard = document.getElementById('upcoming-payments-card');
             const limitCard = document.getElementById('budget-limit-card');
 
-            const now = new Date();
-            const todayDay = now.getDate();
+            const todayDay = new Date().getDate();
             const soonLoans = state.loans.filter(l => l.remaining > 0 && Math.abs(l.dueDay - todayDay) <= 5);
             if (soonLoans.length > 0) {
                 upcomingCard.classList.remove('hidden');
@@ -1399,7 +1422,6 @@
             modal.classList.remove('flex');
         }
 
-        // --- Navigatsiya ---
         function switchNav(navName) {
             currentNav = navName;
             ['dashboard', 'loans', 'debts', 'settings'].forEach(v => {
@@ -1416,7 +1438,6 @@
             });
         }
 
-        // --- Event Listeners ---
         document.addEventListener('DOMContentLoaded', () => {
             loadLocal();
             applyTheme();
@@ -1425,13 +1446,11 @@
             initFirebaseFromConfig();
             renderAll();
 
-            // Nav tabs
             document.querySelectorAll('.main-nav-btn').forEach(btn => {
                 btn.addEventListener('click', () => switchNav(btn.dataset.nav));
             });
             document.getElementById('header-sync-badge').addEventListener('click', () => switchNav('settings'));
 
-            // Timeframe buttons
             document.querySelectorAll('.timeframe-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     currentTimeframe = btn.dataset.timeframe;
@@ -1445,11 +1464,9 @@
                 });
             });
 
-            // Income / Expense toggle
             document.getElementById('btn-type-income').addEventListener('click', () => setTxType('income'));
             document.getElementById('btn-type-expense').addEventListener('click', () => setTxType('expense'));
 
-            // Transaction form
             document.getElementById('transaction-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const amount = parseNumber(document.getElementById('tx-amount').value);
@@ -1472,11 +1489,9 @@
                 showToast(currentTxType === 'income' ? 'Kirim saqlandi!' : 'Chiqim saqlandi!', 'success');
             });
 
-            // Filters
             document.getElementById('filter-type').addEventListener('change', renderTransactions);
             document.getElementById('filter-search').addEventListener('input', renderTransactions);
 
-            // Loan form
             document.getElementById('loan-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const name = document.getElementById('loan-name').value.trim();
@@ -1492,7 +1507,6 @@
                 showToast('Kredit qo\'shildi!', 'success');
             });
 
-            // Debt form
             document.getElementById('debt-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const direction = document.getElementById('debt-direction').value;
@@ -1508,7 +1522,6 @@
                 showToast('Qarz yozuvi qo\'shildi!', 'success');
             });
 
-            // Debt partial pay modal
             document.getElementById('debt-modal-close').addEventListener('click', closeDebtPayModal);
             document.getElementById('debt-modal-cancel').addEventListener('click', closeDebtPayModal);
             document.getElementById('debt-pay-form').addEventListener('submit', (e) => {
@@ -1536,24 +1549,20 @@
                 showToast('Qarz to\'lovi saqlandi!', 'success');
             });
 
-            // Confirm modal
             document.getElementById('modal-cancel').addEventListener('click', closeConfirm);
             document.getElementById('modal-confirm').addEventListener('click', () => {
                 if (typeof confirmCallback === 'function') confirmCallback();
                 closeConfirm();
             });
 
-            // Theme toggle
             document.getElementById('btn-theme-toggle').addEventListener('click', () => {
                 state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
                 applyTheme();
                 saveAndSync(false);
             });
 
-            // Quick sync
             document.getElementById('btn-quick-sync').addEventListener('click', () => syncToCloud(true));
 
-            // CSV export
             document.getElementById('btn-export-csv').addEventListener('click', () => {
                 const rows = [['Sana', 'Tur', 'Kategoriya', 'Summa', 'Valyuta', 'Izoh']];
                 state.transactions.forEach(t => {
@@ -1577,7 +1586,6 @@
                 showToast('CSV fayl yuklab olindi!', 'success');
             });
 
-            // Firebase Config form
             document.getElementById('firebase-config-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const cfg = {
@@ -1593,7 +1601,6 @@
                 showToast('Firebase kalitlari saqlandi!', 'success');
             });
 
-            // Google Sign-in
             document.getElementById('btn-google-signin').addEventListener('click', async () => {
                 if (!fbAuth) {
                     showToast('Avval Firebase kalitlarini kiriting va saqlang.', 'warning');
@@ -1608,7 +1615,6 @@
                 }
             });
 
-            // Email Sign-in & Register
             document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (!fbAuth) return showToast('Avval Firebase kalitlarini saqlang.', 'warning');
@@ -1641,7 +1647,6 @@
                 showToast('Akkauntdan chiqdingiz.', 'info');
             });
 
-            // Preferences form
             document.getElementById('preferences-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 state.settings.currency = document.getElementById('pref-currency').value;
@@ -1650,7 +1655,6 @@
                 showToast('Sozlamalar saqlandi!', 'success');
             });
 
-            // JSON Export / Import / Reset
             document.getElementById('btn-export-json').addEventListener('click', () => {
                 const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
