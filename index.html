@@ -1,3 +1,11 @@
+<!-- apiKey: "AIzaSyBEsa8xECd-zD1IsNZprFop92Pk0gQHWBw",
+  authDomain: "moliya-nazorat-pro.firebaseapp.com",
+  projectId: "moliya-nazorat-pro",
+  storageBucket: "moliya-nazorat-pro.firebasestorage.app",
+  messagingSenderId: "315041556141",
+  appId: "1:315041556141:web:dd90c1e4cc57f4ba6bc824",
+  measurementId: "G-JHS4GYK6BK" -->
+
 <!DOCTYPE html>
 <html lang="uz" class="dark">
 <head>
@@ -11,8 +19,8 @@
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Plus Jakarta Sans & Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Firebase Compat SDK v10.14.1 -->
@@ -27,6 +35,8 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
                     }
                 }
             }
@@ -35,47 +45,280 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            transition: background-color 0.25s ease, color 0.25s ease;
+            transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+            overflow-x: hidden;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
         }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            letter-spacing: -0.02em;
         }
-        ::-webkit-scrollbar-track {
-            background: transparent;
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        .bg-grid-pattern {
+            background-size: 44px 44px;
+            background-image: 
+                linear-gradient(to right, rgba(99, 102, 241, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
         }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.35);
+        .dark .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.3); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.65); }
+
+        /* Ambient Aurora Orbs */
+        @keyframes orbDrift1 {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            33% { transform: translate3d(45px, -35px, 0) scale(1.09); }
+            66% { transform: translate3d(-30px, 40px, 0) scale(0.95); }
+        }
+        @keyframes orbDrift2 {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            33% { transform: translate3d(-50px, 30px, 0) scale(1.07); }
+            66% { transform: translate3d(35px, -35px, 0) scale(0.94); }
+        }
+        .aurora-orb-1 { animation: orbDrift1 20s ease-in-out infinite; }
+        .aurora-orb-2 { animation: orbDrift2 24s ease-in-out infinite; }
+
+        /* Seasonal Ambient Layer */
+        #seasonal-fx-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        @keyframes fallDrift {
+            0% {
+                transform: translate3d(0, -10vh, 0) rotate(0deg);
+                opacity: 0;
+            }
+            12% { opacity: var(--fx-opacity, 0.85); }
+            50% {
+                transform: translate3d(var(--drift-x, 28px), 48vh, 0) rotate(180deg);
+            }
+            88% { opacity: var(--fx-opacity, 0.85); }
+            100% {
+                transform: translate3d(calc(var(--drift-x, 28px) * -0.5), 108vh, 0) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes swallowGlide {
+            0% {
+                transform: translate3d(-12vw, var(--start-y, 20vh), 0) scale(var(--bird-scale, 1));
+                opacity: 0;
+            }
+            10% { opacity: 0.9; }
+            50% {
+                transform: translate3d(52vw, calc(var(--start-y, 20vh) - 6vh), 0) scale(var(--bird-scale, 1));
+            }
+            90% { opacity: 0.9; }
+            100% {
+                transform: translate3d(115vw, calc(var(--start-y, 20vh) + 4vh), 0) scale(var(--bird-scale, 1));
+                opacity: 0;
+            }
+        }
+
+        @keyframes wingFlap {
+            0%, 100% { transform: scaleY(1) rotate(0deg); }
+            50% { transform: scaleY(0.55) rotate(-8deg); }
+        }
+
+        @keyframes fireflyPulse {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) scale(0.7);
+                opacity: 0.2;
+            }
+            50% {
+                transform: translate3d(var(--drift-x, 24px), var(--drift-y, -24px), 0) scale(1.25);
+                opacity: 0.9;
+            }
+        }
+
+        .fx-falling {
+            position: absolute;
+            top: -40px;
+            will-change: transform, opacity;
+            animation: fallDrift var(--duration, 10s) linear infinite;
+            animation-delay: var(--delay, 0s);
+            user-select: none;
+        }
+
+        .fx-swallow {
+            position: absolute;
+            left: 0;
+            top: 0;
+            will-change: transform, opacity;
+            animation: swallowGlide var(--duration, 12s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+            user-select: none;
+        }
+
+        .fx-swallow-wings {
+            display: inline-block;
+            animation: wingFlap 0.45s ease-in-out infinite;
+        }
+
+        .fx-firefly {
+            position: absolute;
             border-radius: 9999px;
+            background: radial-gradient(circle, rgba(253, 224, 71, 0.95) 0%, rgba(250, 204, 21, 0.2) 65%, transparent 100%);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.75);
+            will-change: transform, opacity;
+            animation: fireflyPulse var(--duration, 6s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(148, 163, 184, 0.6);
+
+        /* Live Cashflow Pulse Line under Header */
+        @keyframes flowStream {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
         }
-        .premium-card {
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        .cashflow-pulse-bar {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #10b981, #6366f1, #ec4899, #10b981, transparent);
+            background-size: 200% 100%;
+            animation: flowStream 6s linear infinite;
+            opacity: 0.75;
         }
-        .premium-card:hover {
-            transform: translateY(-2px);
+
+        /* View Transition */
+        @keyframes viewReveal {
+            from { opacity: 0; transform: translateY(14px) scale(0.992); filter: blur(4px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
         }
+        .view-enter { animation: viewReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Specular Top-Edge Glass Card */
+        .luxe-card {
+            position: relative;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.32s ease;
+        }
+        .dark .luxe-card {
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.07), 0 10px 30px -15px rgba(0, 0, 0, 0.6);
+        }
+        .luxe-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.45);
+            box-shadow: 0 22px 44px -16px rgba(79, 70, 229, 0.22);
+        }
+        .dark .luxe-card:hover {
+            border-color: rgba(129, 140, 248, 0.45);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14), 0 24px 48px -16px rgba(79, 70, 229, 0.32);
+        }
+
+        /* Hero Interactive Card & Spotlight */
+        .hero-vault {
+            position: relative;
+            background: radial-gradient(120% 140% at 0% 0%, #1e1b4b 0%, #0f172a 48%, #090d16 100%);
+            box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.16), 0 28px 60px -18px rgba(30, 27, 75, 0.65);
+            transition: transform 0.2s ease-out;
+        }
+        .hero-spotlight {
+            background: radial-gradient(520px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(129, 140, 248, 0.18), transparent 45%);
+        }
+        @keyframes holographicSweep {
+            0% { transform: translateX(-120%) skewX(-22deg); }
+            100% { transform: translateX(260%) skewX(-22deg); }
+        }
+        .hero-vault::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 35%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+            animation: holographicSweep 7.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .btn-sheen {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-sheen::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.55s ease;
+        }
+        .btn-sheen:hover::before { left: 140%; }
+
+        @keyframes sparkleFloat {
+            0% { opacity: 1; transform: translate(0, 0) scale(0.5) rotate(0deg); }
+            100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -75px)) scale(1.25) rotate(160deg); }
+        }
+        .sparkle-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            animation: sparkleFloat 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes rowCascade {
+            from { opacity: 0; transform: translateY(8px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .list-item-anim { animation: rowCascade 0.34s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+
+        .btn-press {
+            transition: transform 0.16s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s ease, background-color 0.2s ease;
+        }
+        .btn-press:active { transform: scale(0.965); }
+
+        @keyframes modalZoom {
+            from { opacity: 0; transform: scale(0.93) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-card-anim { animation: modalZoom 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes toastBounce {
+            from { opacity: 0; transform: translateX(48px) scale(0.9); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        .toast-anim { animation: toastBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
         @keyframes spinSlow {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
-        .animate-spin-slow {
-            animation: spinSlow 1.3s linear infinite;
-        }
+        .animate-spin-slow { animation: spinSlow 1s linear infinite; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-[#090d16] dark:text-slate-100 antialiased min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+<body class="bg-[#f4f6fb] text-slate-800 dark:bg-[#050811] dark:text-slate-100 antialiased min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white relative bg-grid-pattern">
+
+    <!-- Ambient Background Aurora Lights -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div id="aurora-1" class="aurora-orb-1 absolute -top-36 -left-24 w-[32rem] h-[32rem] rounded-full bg-indigo-500/12 dark:bg-indigo-600/18 blur-[120px] transition-colors duration-700"></div>
+        <div id="aurora-2" class="aurora-orb-2 absolute top-1/4 -right-32 w-[34rem] h-[34rem] rounded-full bg-violet-500/10 dark:bg-fuchsia-600/12 blur-[130px] transition-colors duration-700"></div>
+        <div id="aurora-3" class="aurora-orb-1 absolute -bottom-36 left-1/3 w-[30rem] h-[30rem] rounded-full bg-emerald-500/10 dark:bg-teal-500/10 blur-[120px] transition-colors duration-700"></div>
+    </div>
+
+    <!-- Configurable Seasonal Animation Layer -->
+    <div id="seasonal-fx-layer" aria-hidden="true"></div>
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
     <!-- Custom Confirmation Modal -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-md p-4">
-        <div class="bg-white dark:bg-[#111827] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-            <div class="flex items-center gap-3 text-rose-500 mb-3">
-                <div class="w-11 h-11 rounded-2xl bg-rose-500/10 flex items-center justify-center shrink-0">
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+        <div class="modal-card-anim bg-white dark:bg-[#0d1424] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200/90 dark:border-slate-700/80">
+            <div class="flex items-center gap-3.5 text-rose-500 mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-500/20 flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                     </svg>
@@ -84,28 +327,28 @@
             </div>
             <p id="modal-message" class="text-slate-600 dark:text-slate-300 text-sm mb-6 leading-relaxed">Haqiqatan ham ushbu amalni bajarmoqchimisiz?</p>
             <div class="flex justify-end gap-3">
-                <button type="button" id="modal-cancel" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">Bekor qilish</button>
-                <button type="button" id="modal-confirm" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-600/20 transition cursor-pointer">Tasdiqlayman</button>
+                <button type="button" id="modal-cancel" class="btn-press px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">Bekor qilish</button>
+                <button type="button" id="modal-confirm" class="btn-press btn-sheen px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 shadow-lg shadow-rose-600/25 transition cursor-pointer">Tasdiqlayman</button>
             </div>
         </div>
     </div>
 
     <!-- Partial Debt Payment Modal -->
-    <div id="debt-pay-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-md p-4">
-        <div class="bg-white dark:bg-[#111827] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+    <div id="debt-pay-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+        <div class="modal-card-anim bg-white dark:bg-[#0d1424] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200/90 dark:border-slate-700/80">
             <div class="flex items-center justify-between mb-4">
                 <h3 id="debt-modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Qarz to'lovini kiritish</h3>
-                <button type="button" id="debt-modal-close" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer">
+                <button type="button" id="debt-modal-close" class="btn-press w-8 h-8 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
             <p id="debt-modal-desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4"></p>
             <form id="debt-pay-form" class="space-y-4">
                 <div>
-                    <label for="debt-pay-amount" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">To'lanayotgan summa</label>
+                    <label for="debt-pay-amount" class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">To'lanayotgan summa</label>
                     <div class="relative">
                         <input type="text" id="debt-pay-amount" inputmode="numeric" required
-                            class="w-full pl-4 pr-16 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            class="money-input tabular-nums w-full pl-4 pr-16 py-3 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                         <span class="currency-unit-label absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">so'm</span>
                     </div>
                 </div>
@@ -114,19 +357,19 @@
                     <span>Asosiy hisob-kitob (balans)ga ham avtomatik yozilsin</span>
                 </label>
                 <div class="flex justify-end gap-2.5 pt-2">
-                    <button type="button" id="debt-modal-cancel" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">Bekor qilish</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-600/25 transition cursor-pointer">Saqlash</button>
+                    <button type="button" id="debt-modal-cancel" class="btn-press px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">Bekor qilish</button>
+                    <button type="submit" class="btn-press btn-sheen px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-lg shadow-indigo-600/25 transition cursor-pointer">Saqlash</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Top Navigation Header -->
-    <header class="bg-white/85 dark:bg-[#0d1320]/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-30">
+    <header class="backdrop-blur-2xl bg-white/80 dark:bg-[#070b16]/80 border-b border-slate-200/80 dark:border-white/[0.07] sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
             <!-- Brand Logo & Cloud Status -->
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-fuchsia-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 shrink-0">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-fuchsia-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/35 ring-1 ring-white/25 shrink-0 transition-transform duration-300 hover:rotate-6 hover:scale-105">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
                     </svg>
@@ -134,60 +377,60 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <h1 class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-none">
-                            Moliya<span class="bg-gradient-to-r from-indigo-500 to-violet-400 bg-clip-text text-transparent">Nazorat</span>
+                            Moliya<span class="bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent">Nazorat</span>
                         </h1>
-                        <span class="px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 border border-indigo-500/20">PRO CLOUD</span>
+                        <span class="px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-gradient-to-r from-indigo-500/15 to-fuchsia-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25">ULTRA</span>
                     </div>
 
                     <button type="button" id="header-sync-badge" title="Akkaunt va bulut holatini ko'rish"
-                        class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-500 dark:hover:text-indigo-400 transition cursor-pointer">
-                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-300 transition cursor-pointer">
+                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                         <span id="sync-status-text">Mahalliy xotira (LocalStorage)</span>
                     </button>
                 </div>
             </div>
 
             <!-- Main Navigation Tabs -->
-            <nav class="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-between lg:justify-start bg-slate-100 dark:bg-slate-900/90 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-800 overflow-x-auto" aria-label="Asosiy bo'limlar">
-                <button type="button" data-nav="dashboard" class="main-nav-btn flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm transition-all whitespace-nowrap cursor-pointer">
+            <nav class="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-between lg:justify-start bg-slate-100/90 dark:bg-white/[0.04] p-1 rounded-2xl border border-slate-200/80 dark:border-white/[0.07] overflow-x-auto" aria-label="Asosiy bo'limlar">
+                <button type="button" data-nav="dashboard" class="main-nav-btn btn-press flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-gradient-to-r dark:from-indigo-600 dark:to-violet-600 text-indigo-600 dark:text-white shadow-sm transition-all whitespace-nowrap cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
                     </svg>
                     <span>Umumiy</span>
                 </button>
-                <button type="button" data-nav="loans" class="main-nav-btn flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">
+                <button type="button" data-nav="loans" class="main-nav-btn btn-press flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
                     </svg>
                     <span>Kreditlarim</span>
-                    <span id="nav-loans-badge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-500/15 text-indigo-500 dark:bg-white/15 dark:text-white">0</span>
+                    <span id="nav-loans-badge" class="tabular-nums px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-500/15 text-indigo-600 dark:bg-white/15 dark:text-white">0</span>
                 </button>
-                <button type="button" data-nav="debts" class="main-nav-btn flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">
+                <button type="button" data-nav="debts" class="main-nav-btn btn-press flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
                     </svg>
                     <span>Qarzlarim</span>
-                    <span id="nav-debts-badge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/15 text-amber-600 dark:bg-amber-400/20 dark:text-amber-300">0</span>
+                    <span id="nav-debts-badge" class="tabular-nums px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/15 text-amber-600 dark:bg-amber-400/20 dark:text-amber-300">0</span>
                 </button>
-                <button type="button" data-nav="settings" class="main-nav-btn flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">
+                <button type="button" data-nav="settings" class="main-nav-btn btn-press flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
                     </svg>
-                    <span>Akkaunt va Sozlamalar</span>
+                    <span>Sozlamalar</span>
                 </button>
             </nav>
 
             <!-- Right Controls -->
             <div class="order-2 lg:order-3 flex items-center gap-2">
                 <button type="button" id="btn-quick-sync" title="Hozir bulutga sinxronlash"
-                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer">
+                    class="btn-press btn-sheen flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-md shadow-indigo-600/25 ring-1 ring-white/15 transition cursor-pointer">
                     <svg id="icon-sync" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
                     </svg>
                     <span class="hidden sm:inline">Sinxronlash</span>
                 </button>
 
-                <button type="button" id="btn-theme-toggle" title="Tungi / Kunduzgi rejim" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition cursor-pointer">
+                <button type="button" id="btn-theme-toggle" title="Tungi / Kunduzgi rejim" class="btn-press w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200/70 dark:border-white/[0.08] text-slate-700 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-white/[0.12] flex items-center justify-center transition cursor-pointer">
                     <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591 1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
                     </svg>
@@ -196,7 +439,7 @@
                     </svg>
                 </button>
 
-                <button type="button" id="btn-export-csv" title="Excel (CSV) shaklida yuklab olish" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                <button type="button" id="btn-export-csv" title="Excel (CSV) shaklida yuklab olish" class="btn-press flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/[0.06] border border-slate-200/70 dark:border-white/[0.08] hover:bg-slate-200 dark:hover:bg-white/[0.12] transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
                     </svg>
@@ -204,70 +447,72 @@
                 </button>
             </div>
         </div>
+        <div class="cashflow-pulse-bar w-full"></div>
     </header>
 
     <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
 
         <!-- VIEW 1: ASOSIY OYNA -->
-        <div id="view-dashboard" class="space-y-6 sm:space-y-8">
-            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#111827] via-[#172038] to-[#1e1b4b] text-white p-6 sm:p-8 shadow-2xl border border-indigo-500/20">
-                <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
-                <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
+        <div id="view-dashboard" class="view-enter space-y-6 sm:space-y-8">
+            <section id="hero-vault-card" class="hero-vault overflow-hidden rounded-3xl text-white p-6 sm:p-8 border border-indigo-400/25">
+                <div class="hero-spotlight absolute inset-0 pointer-events-none transition-opacity duration-300"></div>
+                <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-indigo-500/25 blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-24 -bottom-24 w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
 
                 <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                    <div class="lg:col-span-6 space-y-3">
+                    <div class="lg:col-span-6 space-y-3.5">
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">Umumiy Sof Moliyaviy Holat</span>
-                            <span id="net-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-indigo-300/90">Umumiy Sof Moliyaviy Holat</span>
+                            <span id="net-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition-all">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                                 <span>Ortiqcha mablag'dasiz</span>
                             </span>
                         </div>
 
-                        <div id="hero-net-worth" class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
+                        <div id="hero-net-worth" class="tabular-nums font-display text-3xl sm:text-4xl lg:text-[3.1rem] font-extrabold tracking-tight bg-gradient-to-r from-white via-white to-indigo-200 bg-clip-text text-transparent leading-tight">
                             0 so'm
                         </div>
 
-                        <p id="hero-net-explanation" class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
+                        <p id="hero-net-explanation" class="text-xs sm:text-sm text-slate-300/90 leading-relaxed max-w-xl">
                             Barcha naqd/karta mablag'laringiz va sizga qaytishi kerak bo'lgan qarzlardan barcha kredit va shaxsiy qarzlaringiz ayirilgandagi sof natija.
                         </p>
                     </div>
 
                     <div class="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-4">
-                        <div class="bg-white/[0.06] backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                            <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+                        <div class="bg-white/[0.06] hover:bg-white/[0.11] transition-all duration-300 hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-4 border border-white/10 shadow-inner">
+                            <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                                 <span>Joriy mablag' (Kassa)</span>
-                                <span class="text-emerald-400 font-bold">+</span>
+                                <span class="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-xs">+</span>
                             </div>
-                            <div id="hero-cash-balance" class="text-base sm:text-lg font-extrabold text-white truncate">0 so'm</div>
+                            <div id="hero-cash-balance" class="tabular-nums font-display text-base sm:text-lg font-extrabold text-white truncate">0 so'm</div>
                             <span class="text-[11px] text-slate-400">Umumiy kirim - chiqim</span>
                         </div>
 
-                        <div class="bg-white/[0.06] backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                            <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+                        <div class="bg-white/[0.06] hover:bg-white/[0.11] transition-all duration-300 hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-4 border border-white/10 shadow-inner">
+                            <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                                 <span>Menga qarzdorlar</span>
-                                <span class="text-sky-400 font-bold">+</span>
+                                <span class="w-5 h-5 rounded-md bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold text-xs">+</span>
                             </div>
-                            <div id="hero-lent-debts" class="text-base sm:text-lg font-extrabold text-sky-300 truncate">0 so'm</div>
+                            <div id="hero-lent-debts" class="tabular-nums font-display text-base sm:text-lg font-extrabold text-sky-300 truncate">0 so'm</div>
                             <span class="text-[11px] text-slate-400">Berilgan qarzlar qoldig'i</span>
                         </div>
 
-                        <div class="bg-white/[0.06] backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                            <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+                        <div class="bg-white/[0.06] hover:bg-white/[0.11] transition-all duration-300 hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-4 border border-white/10 shadow-inner">
+                            <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                                 <span>Kreditlar qoldig'i</span>
-                                <span class="text-rose-400 font-bold">-</span>
+                                <span class="w-5 h-5 rounded-md bg-rose-500/20 text-rose-300 flex items-center justify-center font-bold text-xs">-</span>
                             </div>
-                            <div id="hero-loans-debt" class="text-base sm:text-lg font-extrabold text-rose-300 truncate">0 so'm</div>
+                            <div id="hero-loans-debt" class="tabular-nums font-display text-base sm:text-lg font-extrabold text-rose-300 truncate">0 so'm</div>
                             <span class="text-[11px] text-slate-400">Bank va nasiya to'lovlari</span>
                         </div>
 
-                        <div class="bg-white/[0.06] backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                            <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+                        <div class="bg-white/[0.06] hover:bg-white/[0.11] transition-all duration-300 hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-4 border border-white/10 shadow-inner">
+                            <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
                                 <span>Mening qarzlarim</span>
-                                <span class="text-amber-400 font-bold">-</span>
+                                <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-xs">-</span>
                             </div>
-                            <div id="hero-borrowed-debts" class="text-base sm:text-lg font-extrabold text-amber-300 truncate">0 so'm</div>
+                            <div id="hero-borrowed-debts" class="tabular-nums font-display text-base sm:text-lg font-extrabold text-amber-300 truncate">0 so'm</div>
                             <span class="text-[11px] text-slate-400">Qaytarishim kerak bo'lgan</span>
                         </div>
                     </div>
@@ -277,7 +522,7 @@
             <!-- Alerts & Budget Banner -->
             <div id="alerts-banner-container" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div id="upcoming-payments-card" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5 animate-bounce">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
                         </svg>
@@ -288,80 +533,80 @@
                     </div>
                 </div>
 
-                <div id="budget-limit-card" class="hidden bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 flex flex-col justify-center">
+                <div id="budget-limit-card" class="hidden luxe-card bg-white/90 dark:bg-[#0c1222]/90 border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-4 flex flex-col justify-center">
                     <div class="flex items-center justify-between text-xs mb-1.5">
                         <span class="font-bold text-slate-700 dark:text-slate-200">Oylik xarajat limiti nazorati</span>
-                        <span id="budget-limit-label" class="font-extrabold text-indigo-600 dark:text-indigo-400">0%</span>
+                        <span id="budget-limit-label" class="tabular-nums font-extrabold text-indigo-600 dark:text-indigo-400">0%</span>
                     </div>
-                    <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                        <div id="budget-limit-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="w-full bg-slate-100 dark:bg-slate-800/90 h-2.5 rounded-full overflow-hidden">
+                        <div id="budget-limit-bar" class="bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 h-2.5 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
                     </div>
-                    <p id="budget-limit-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5"></p>
+                    <p id="budget-limit-sub" class="tabular-nums text-[11px] text-slate-500 dark:text-slate-400 mt-1.5"></p>
                 </div>
             </div>
 
             <!-- Timeframe Selector -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-[#111827] p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 dark:bg-[#0c1222]/85 backdrop-blur-xl p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-white/[0.08]">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Davriy Pul Aylanmasi</h2>
                     <p id="period-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Joriy oy bo'yicha daromad va xarajatlar tahlili</p>
                 </div>
 
-                <div class="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/50 dark:border-slate-800 overflow-x-auto">
-                    <button type="button" data-timeframe="weekly" class="timeframe-btn px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">Haftalik</button>
-                    <button type="button" data-timeframe="monthly" class="timeframe-btn px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm transition-all whitespace-nowrap cursor-pointer">Oylik</button>
-                    <button type="button" data-timeframe="yearly" class="timeframe-btn px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">Yillik</button>
-                    <button type="button" data-timeframe="all" class="timeframe-btn px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">Umumiy</button>
+                <div class="flex items-center bg-slate-100 dark:bg-white/[0.04] p-1 rounded-xl border border-slate-200/70 dark:border-white/[0.07] overflow-x-auto">
+                    <button type="button" data-timeframe="weekly" class="timeframe-btn btn-press px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">Haftalik</button>
+                    <button type="button" data-timeframe="monthly" class="timeframe-btn btn-press px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-gradient-to-r dark:from-indigo-600 dark:to-violet-600 text-indigo-600 dark:text-white shadow-sm transition-all whitespace-nowrap cursor-pointer">Oylik</button>
+                    <button type="button" data-timeframe="yearly" class="timeframe-btn btn-press px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">Yillik</button>
+                    <button type="button" data-timeframe="all" class="timeframe-btn btn-press px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer">Umumiy</button>
                 </div>
             </div>
 
             <!-- 3 Period KPI Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-                <div class="premium-card bg-white dark:bg-[#111827] rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08]">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium">Davr Kirimi</span>
-                        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                        <span class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-semibold">Davr Kirimi</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/20 text-emerald-500 flex items-center justify-center transition-transform duration-300 hover:scale-110">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 4.5l-15 15m0 0h11.25m-11.25 0V8.25" />
                             </svg>
                         </div>
                     </div>
-                    <div id="kpi-income" class="text-xl sm:text-2xl font-extrabold text-emerald-500 tracking-tight truncate">+0 so'm</div>
-                    <div class="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <div id="kpi-income" class="tabular-nums font-display text-xl sm:text-2xl font-extrabold text-emerald-500 tracking-tight truncate">+0 so'm</div>
+                    <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                         <span id="kpi-income-count">0 ta tushum</span>
-                        <span id="kpi-period-badge-1" class="text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-md">Oylik</span>
+                        <span id="kpi-period-badge-1" class="text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-2.5 py-0.5 rounded-md">Oylik</span>
                     </div>
                 </div>
 
-                <div class="premium-card bg-white dark:bg-[#111827] rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08]">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium">Davr Chiqimi</span>
-                        <div class="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
+                        <span class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-semibold">Davr Chiqimi</span>
+                        <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/20 text-rose-500 flex items-center justify-center transition-transform duration-300 hover:scale-110">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
                             </svg>
                         </div>
                     </div>
-                    <div id="kpi-expense" class="text-xl sm:text-2xl font-extrabold text-rose-500 tracking-tight truncate">-0 so'm</div>
-                    <div class="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <div id="kpi-expense" class="tabular-nums font-display text-xl sm:text-2xl font-extrabold text-rose-500 tracking-tight truncate">-0 so'm</div>
+                    <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                         <span id="kpi-expense-count">0 ta xarajat</span>
-                        <span id="kpi-period-badge-2" class="text-rose-600 dark:text-rose-400 font-semibold bg-rose-500/10 px-2 py-0.5 rounded-md">Oylik</span>
+                        <span id="kpi-period-badge-2" class="text-rose-600 dark:text-rose-400 font-bold bg-rose-500/10 px-2.5 py-0.5 rounded-md">Oylik</span>
                     </div>
                 </div>
 
-                <div class="premium-card bg-white dark:bg-[#111827] rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08]">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium">Davr Sof Qoldig'i</span>
-                        <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                        <span class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-semibold">Davr Sof Qoldig'i</span>
+                        <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/20 text-indigo-500 flex items-center justify-center transition-transform duration-300 hover:scale-110">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
                             </svg>
                         </div>
                     </div>
-                    <div id="kpi-net-profit" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">0 so'm</div>
-                    <div class="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>Tejamkorlik: <strong id="kpi-savings-rate" class="text-slate-800 dark:text-slate-200">0%</strong></span>
-                        <span class="text-indigo-600 dark:text-indigo-400 font-semibold bg-indigo-500/10 px-2 py-0.5 rounded-md">Kirim - Chiqim</span>
+                    <div id="kpi-net-profit" class="tabular-nums font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">0 so'm</div>
+                    <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                        <span>Tejamkorlik: <strong id="kpi-savings-rate" class="tabular-nums text-slate-800 dark:text-slate-200">0%</strong></span>
+                        <span class="text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-500/10 px-2.5 py-0.5 rounded-md">Kirim - Chiqim</span>
                     </div>
                 </div>
             </div>
@@ -371,17 +616,17 @@
 
                 <!-- Left Column: Entry Form -->
                 <div class="lg:col-span-4 space-y-6">
-                    <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                    <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-white/[0.08]">
                         <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-4">Yangi Amaliyot Qo'shish</h3>
 
-                        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl mb-5 border border-slate-200/50 dark:border-slate-800">
-                            <button type="button" id="btn-type-income" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer">
+                        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-white/[0.04] rounded-xl mb-5 border border-slate-200/70 dark:border-white/[0.07]">
+                            <button type="button" id="btn-type-income" class="btn-press btn-sheen flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                                 </svg>
                                 <span>Kirim</span>
                             </button>
-                            <button type="button" id="btn-type-expense" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold bg-rose-600 text-white shadow-sm transition-all cursor-pointer">
+                            <button type="button" id="btn-type-expense" class="btn-press btn-sheen flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-md shadow-rose-600/20 transition-all cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15" />
                                 </svg>
@@ -391,35 +636,35 @@
 
                         <form id="transaction-form" class="space-y-4">
                             <div>
-                                <label for="tx-amount" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Summa</label>
+                                <label for="tx-amount" class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Summa</label>
                                 <div class="relative">
                                     <input type="text" id="tx-amount" inputmode="numeric" placeholder="0" required
-                                        class="w-full pl-4 pr-16 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-lg font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                        class="money-input tabular-nums w-full pl-4 pr-16 py-3 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-lg font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                                     <span class="currency-unit-label absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">so'm</span>
                                 </div>
                             </div>
 
                             <div>
-                                <label for="tx-category" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Kategoriya</label>
+                                <label for="tx-category" class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Kategoriya</label>
                                 <select id="tx-category" required
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                                 </select>
                             </div>
 
                             <div>
-                                <label for="tx-date" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Sana</label>
+                                <label for="tx-date" class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Sana</label>
                                 <input type="date" id="tx-date" required
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                             </div>
 
                             <div>
-                                <label for="tx-note" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Izoh (ixtiyoriy)</label>
+                                <label for="tx-note" class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Izoh (ixtiyoriy)</label>
                                 <input type="text" id="tx-note" maxlength="120" placeholder="Masalan: Tushlik, Oylik maosh..."
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                             </div>
 
                             <button type="submit" id="btn-submit-tx"
-                                class="w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-600/25 transition-all cursor-pointer">
+                                class="btn-press btn-sheen w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 shadow-lg shadow-rose-600/25 transition-all cursor-pointer">
                                 Chiqimni Saqlash
                             </button>
                         </form>
@@ -429,14 +674,14 @@
                 <!-- Right Column: Charts & Transactions History -->
                 <div class="lg:col-span-8 space-y-6">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                        <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08]">
                             <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Kirim va Chiqim Taqsimoti</h3>
                             <div class="h-52 relative flex items-center justify-center">
                                 <canvas id="flowChart"></canvas>
                             </div>
                         </div>
 
-                        <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                        <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08]">
                             <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Xarajat Kategoriyalari</h3>
                             <div class="h-52 relative flex items-center justify-center">
                                 <canvas id="categoryChart"></canvas>
@@ -444,7 +689,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                    <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-white/[0.08]">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                             <div>
                                 <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Amaliyotlar Tarixi</h3>
@@ -452,13 +697,13 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2">
-                                <select id="filter-type" class="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                <select id="filter-type" class="px-3 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                     <option value="all">Barcha tur</option>
                                     <option value="income">Faqat kirim</option>
                                     <option value="expense">Faqat chiqim</option>
                                 </select>
                                 <input type="text" id="filter-search" placeholder="Qidirish..."
-                                    class="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400">
+                                    class="px-3 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                         </div>
 
@@ -471,47 +716,47 @@
         <!-- VIEW 2: KREDITLARIM -->
         <div id="view-loans" class="hidden space-y-6">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Jami Kredit Qoldig'i</span>
-                    <div id="loans-total-remaining" class="text-2xl font-extrabold text-rose-500 mt-1">0 so'm</div>
+                <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08]">
+                    <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Jami Kredit Qoldig'i</span>
+                    <div id="loans-total-remaining" class="tabular-nums font-display text-2xl font-extrabold text-rose-500 mt-1">0 so'm</div>
                 </div>
-                <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Oylik To'lovlar Jami</span>
-                    <div id="loans-total-monthly" class="text-2xl font-extrabold text-indigo-500 mt-1">0 so'm</div>
+                <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08]">
+                    <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Oylik To'lovlar Jami</span>
+                    <div id="loans-total-monthly" class="tabular-nums font-display text-2xl font-extrabold text-indigo-500 mt-1">0 so'm</div>
                 </div>
-                <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Faol Kreditlar Soni</span>
-                    <div id="loans-active-count" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0 ta</div>
+                <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08]">
+                    <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Faol Kreditlar Soni</span>
+                    <div id="loans-active-count" class="tabular-nums font-display text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0 ta</div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div class="lg:col-span-4 bg-white dark:bg-[#111827] rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800">
+                <div class="lg:col-span-4 luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-white/[0.08]">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Yangi Kredit / Nasiya Qo'shish</h3>
                     <form id="loan-form" class="space-y-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Nomi / Bank / Do'kon</label>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Nomi / Bank / Do'kon</label>
                             <input type="text" id="loan-name" required placeholder="Masalan: Ipoteka bank, Uzum Nasiya"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm">
+                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Qolgan asosiy summa</label>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Qolgan asosiy summa</label>
                             <input type="text" id="loan-remaining" inputmode="numeric" required placeholder="0"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold">
+                                class="money-input tabular-nums w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Oylik to'lov</label>
+                                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Oylik to'lov</label>
                                 <input type="text" id="loan-monthly" inputmode="numeric" required placeholder="0"
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold">
+                                    class="money-input tabular-nums w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">To'lov kuni (1–31)</label>
+                                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">To'lov kuni (1–31)</label>
                                 <input type="number" id="loan-due-day" min="1" max="31" value="10" required
-                                    class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold">
+                                    class="tabular-nums w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                         </div>
-                        <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition cursor-pointer">
+                        <button type="submit" class="btn-press btn-sheen w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-md shadow-indigo-600/25 transition cursor-pointer">
                             Kreditni Saqlash
                         </button>
                     </form>
@@ -524,48 +769,48 @@
         <!-- VIEW 3: QARZLARIM -->
         <div id="view-debts" class="hidden space-y-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Menga Qaytarilishi Kerak (Haqim)</span>
-                    <div id="debts-lent-total" class="text-2xl font-extrabold text-sky-500 mt-1">0 so'm</div>
+                <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08]">
+                    <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Menga Qaytarilishi Kerak (Haqim)</span>
+                    <div id="debts-lent-total" class="tabular-nums font-display text-2xl font-extrabold text-sky-500 mt-1">0 so'm</div>
                 </div>
-                <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Men Qaytarishim Kerak (Qarzim)</span>
-                    <div id="debts-borrowed-total" class="text-2xl font-extrabold text-amber-500 mt-1">0 so'm</div>
+                <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08]">
+                    <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Men Qaytarishim Kerak (Qarzim)</span>
+                    <div id="debts-borrowed-total" class="tabular-nums font-display text-2xl font-extrabold text-amber-500 mt-1">0 so'm</div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div class="lg:col-span-4 bg-white dark:bg-[#111827] rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800">
+                <div class="lg:col-span-4 luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-white/[0.08]">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Yangi Qarz Yozuvi</h3>
                     <form id="debt-form" class="space-y-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Qarz turi</label>
-                            <select id="debt-direction" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold">
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Qarz turi</label>
+                            <select id="debt-direction" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 <option value="lent">Men berdim (Menga qaytadi)</option>
                                 <option value="borrowed">Men oldim (Men qaytaraman)</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Shaxs / Ism</label>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Shaxs / Ism</label>
                             <input type="text" id="debt-person" required placeholder="Masalan: Jasur aka"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm">
+                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Summa</label>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Summa</label>
                             <input type="text" id="debt-amount" inputmode="numeric" required placeholder="0"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold">
+                                class="money-input tabular-nums w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Qaytarish sanasi (ixtiyoriy)</label>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Qaytarish sanasi (ixtiyoriy)</label>
                             <input type="date" id="debt-due-date"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm">
+                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Izoh (ixtiyoriy)</label>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Izoh (ixtiyoriy)</label>
                             <input type="text" id="debt-note" placeholder="Qisqacha izoh..."
-                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm">
+                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
-                        <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition cursor-pointer">
+                        <button type="submit" class="btn-press btn-sheen w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-md shadow-indigo-600/25 transition cursor-pointer">
                             Qarzni Saqlash
                         </button>
                     </form>
@@ -579,7 +824,7 @@
         <div id="view-settings" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Firebase Auth & Cloud Sync -->
-                <div class="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 space-y-5">
+                <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-6 border border-slate-200/80 dark:border-white/[0.08] space-y-5">
                     <div>
                         <h3 class="text-base font-bold text-slate-900 dark:text-white">Firebase Akkaunt va Bulut Sinxronizatsiya</h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ma'lumotlaringizni Google yoki Email/Parol orqali bulutga ulang.</p>
@@ -590,27 +835,27 @@
                             <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Tizimga kirilgan</div>
                             <div id="auth-user-email" class="text-sm font-extrabold text-slate-900 dark:text-white truncate"></div>
                         </div>
-                        <button type="button" id="btn-auth-logout" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">
+                        <button type="button" id="btn-auth-logout" class="btn-press px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">
                             Chiqish
                         </button>
                     </div>
 
                     <div id="auth-forms-panel" class="space-y-4">
                         <button type="button" id="btn-google-signin"
-                            class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition flex items-center justify-center gap-2.5 cursor-pointer">
+                            class="btn-press w-full py-3 px-4 rounded-xl text-sm font-bold bg-white dark:bg-white/[0.06] text-slate-900 dark:text-white border border-slate-300 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10 transition flex items-center justify-center gap-2.5 cursor-pointer">
                             <span>Google orqali kirish</span>
                         </button>
 
-                        <form id="email-auth-form" class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                        <form id="email-auth-form" class="space-y-3 pt-2 border-t border-slate-200 dark:border-white/[0.08]">
                             <input type="email" id="auth-email" required placeholder="Elektron pochta (email@example.com)"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm">
+                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             <input type="password" id="auth-password" required minlength="6" placeholder="Parol (kamida 6 belgi)"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm">
+                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             <div class="grid grid-cols-2 gap-2.5">
-                                <button type="submit" id="btn-email-login" class="py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">
+                                <button type="submit" id="btn-email-login" class="btn-press btn-sheen py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white cursor-pointer">
                                     Kirish
                                 </button>
-                                <button type="button" id="btn-email-register" class="py-2.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-white cursor-pointer">
+                                <button type="button" id="btn-email-register" class="btn-press py-2.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-white/[0.07] hover:bg-slate-300 dark:hover:bg-white/[0.12] text-slate-800 dark:text-white cursor-pointer">
                                     Ro'yxatdan o'tish
                                 </button>
                             </div>
@@ -618,35 +863,57 @@
                     </div>
 
                     <!-- Firebase Config -->
-                    <form id="firebase-config-form" class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+                    <form id="firebase-config-form" class="space-y-3 pt-4 border-t border-slate-200 dark:border-white/[0.08]">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Firebase Loyiha Kalitlari (firebaseConfig)</h4>
-                        <input type="text" id="fb-apiKey" placeholder="apiKey" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
+                        <input type="text" id="fb-apiKey" placeholder="apiKey" class="font-mono w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <input type="text" id="fb-authDomain" placeholder="authDomain" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
-                            <input type="text" id="fb-projectId" placeholder="projectId" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
+                            <input type="text" id="fb-authDomain" placeholder="authDomain" class="font-mono w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="fb-projectId" placeholder="projectId" class="font-mono w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <input type="text" id="fb-storageBucket" placeholder="storageBucket" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
-                            <input type="text" id="fb-messagingSenderId" placeholder="messagingSenderId" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
-                            <input type="text" id="fb-appId" placeholder="appId" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
+                            <input type="text" id="fb-storageBucket" placeholder="storageBucket" class="font-mono w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="fb-messagingSenderId" placeholder="messagingSenderId" class="font-mono w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="fb-appId" placeholder="appId" class="font-mono w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
-                        <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">
+                        <button type="submit" class="btn-press btn-sheen w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white cursor-pointer">
                             Firebase Kalitlarni Saqlash
                         </button>
                     </form>
                 </div>
 
-                <!-- App Preferences & Data Management -->
-                <div class="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 space-y-5">
+                <!-- App Preferences, Animation Customizer & Data Management -->
+                <div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-6 border border-slate-200/80 dark:border-white/[0.08] space-y-5">
                     <div>
-                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Valyuta, Limit va Xotira</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Oylik xarajat chegarasini belgilang yoki zahira nusxa oling.</p>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Animatsiya, Valyuta va Limit</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Fasllarga mos jonli animatsiyani tanlang va sozlamalarni saqlang.</p>
                     </div>
 
                     <form id="preferences-form" class="space-y-4">
+                        <!-- Seasonal Animation Selector -->
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Valyuta birligi</label>
-                            <select id="pref-currency" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold">
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">Mavsumiy animatsiya rejimi</label>
+                            <div id="animation-mode-group" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <button type="button" data-anim="winter" class="anim-choice-btn btn-press px-3 py-2.5 rounded-xl text-xs font-bold border text-left transition cursor-pointer">
+                                    ❄️ Qish (Qorparcha)
+                                </button>
+                                <button type="button" data-anim="spring" class="anim-choice-btn btn-press px-3 py-2.5 rounded-xl text-xs font-bold border text-left transition cursor-pointer">
+                                    🌸 Bahor (Gul va qaldirg'och)
+                                </button>
+                                <button type="button" data-anim="summer" class="anim-choice-btn btn-press px-3 py-2.5 rounded-xl text-xs font-bold border text-left transition cursor-pointer">
+                                    ☀️ Yoz (Quyosh va shu'la)
+                                </button>
+                                <button type="button" data-anim="autumn" class="anim-choice-btn btn-press px-3 py-2.5 rounded-xl text-xs font-bold border text-left transition cursor-pointer">
+                                    🍂 Kuz (Xazonrezgi)
+                                </button>
+                                <button type="button" data-anim="off" class="anim-choice-btn btn-press px-3 py-2.5 rounded-xl text-xs font-bold border text-left transition cursor-pointer col-span-2 sm:col-span-2">
+                                    🚫 O'chirilgan (Faqat karta/tugma effektlari)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Valyuta birligi</label>
+                            <select id="pref-currency" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 <option value="so'm">so'm (UZS)</option>
                                 <option value="$">$ (USD)</option>
                                 <option value="₽">₽ (RUB)</option>
@@ -654,28 +921,28 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Oylik xarajat limiti (0 = cheklovsiz)</label>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Oylik xarajat limiti (0 = cheklovsiz)</label>
                             <input type="text" id="pref-monthly-limit" inputmode="numeric" placeholder="0"
-                                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold">
+                                class="money-input tabular-nums w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
 
-                        <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+                        <button type="submit" class="btn-press btn-sheen w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 cursor-pointer">
                             Sozlamalarni Saqlash
                         </button>
                     </form>
 
-                    <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="pt-4 border-t border-slate-200 dark:border-white/[0.08] space-y-3">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ma'lumotlarni Boshqarish</h4>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <button type="button" id="btn-export-json" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">
+                            <button type="button" id="btn-export-json" class="btn-press py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.12] cursor-pointer">
                                 JSON Eksport
                             </button>
-                            <label class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center cursor-pointer">
+                            <label class="btn-press py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.12] text-center cursor-pointer">
                                 JSON Import
                                 <input type="file" id="input-import-json" accept="application/json" class="hidden">
                             </label>
                         </div>
-                        <button type="button" id="btn-reset-all" class="w-full py-2.5 rounded-xl text-xs font-bold bg-rose-600/10 hover:bg-rose-600/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 cursor-pointer">
+                        <button type="button" id="btn-reset-all" class="btn-press w-full py-2.5 rounded-xl text-xs font-bold bg-rose-600/10 hover:bg-rose-600/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 cursor-pointer">
                             Barcha Mahalliy Ma'lumotlarni Tozalash
                         </button>
                     </div>
@@ -685,18 +952,17 @@
 
     </main>
 
-    <footer class="border-t border-slate-200/70 dark:border-slate-800/70 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    <footer class="border-t border-slate-200/70 dark:border-white/[0.06] py-4 text-center text-xs text-slate-500 dark:text-slate-400 relative z-10">
         MoliyaNazorat Pro Cloud • Shaxsiy moliya, kredit va qarzlar nazorati
     </footer>
 
     <script>
-        // --- Dinamik PWA Manifest va Service Worker (GitHub Pages + Vercel + PWABuilder) ---
+        // --- Dinamik PWA Manifest va Service Worker ---
         (function setupPwaSupport() {
             const makeIcon = (size, fontSize, yPos) => {
                 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" rx="${Math.round(size * 0.22)}" fill="#4f46e5"/><text x="${size / 2}" y="${yPos}" text-anchor="middle" font-size="${fontSize}" font-family="Arial,sans-serif" font-weight="bold" fill="white">MN</text></svg>`;
                 return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
             };
-
             const manifestObj = {
                 name: 'MoliyaNazorat Pro Cloud',
                 short_name: 'MoliyaNazorat',
@@ -704,19 +970,17 @@
                 start_url: '.',
                 scope: './',
                 display: 'standalone',
-                background_color: '#090d16',
+                background_color: '#050811',
                 theme_color: '#4f46e5',
                 icons: [
                     { src: makeIcon(192, 84, 122), sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
                     { src: makeIcon(512, 210, 320), sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
                 ]
             };
-
             const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-            const manifestUrl = URL.createObjectURL(manifestBlob);
             const link = document.createElement('link');
             link.rel = 'manifest';
-            link.href = manifestUrl;
+            link.href = URL.createObjectURL(manifestBlob);
             document.head.appendChild(link);
 
             if ('serviceWorker' in navigator && window.isSecureContext) {
@@ -725,8 +989,7 @@
                     self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
                 `;
                 const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                const swUrl = URL.createObjectURL(swBlob);
-                navigator.serviceWorker.register(swUrl).catch(() => {});
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
             }
         })();
 
@@ -746,7 +1009,8 @@
             settings: {
                 currency: 'so\'m',
                 monthlyLimit: 0,
-                theme: 'dark'
+                theme: 'dark',
+                animationMode: 'winter'
             }
         };
 
@@ -757,11 +1021,129 @@
         let confirmCallback = null;
         let flowChartInstance = null;
         let categoryChartInstance = null;
-        let fbApp = null;
-        let fbAuth = null;
-        let fbDb = null;
-        let currentUser = null;
-        let unsubscribeFirestore = null;
+        let fbApp = null, fbAuth = null, fbDb = null, currentUser = null, unsubscribeFirestore = null;
+        const animatedValues = {};
+
+        // --- Mavsumiy va Atmosfera Animatsiyalarini Boshqarish ---
+        function applySeasonalAnimation(mode) {
+            const validModes = ['winter', 'spring', 'summer', 'autumn', 'off'];
+            const activeMode = validModes.includes(mode) ? mode : 'winter';
+            const layer = document.getElementById('seasonal-fx-layer');
+            if (!layer) return;
+            layer.innerHTML = '';
+
+            // Aurora ranglarini faslga moslash
+            const a1 = document.getElementById('aurora-1');
+            const a2 = document.getElementById('aurora-2');
+            const a3 = document.getElementById('aurora-3');
+            const palettes = {
+                winter: ['bg-sky-400/15 dark:bg-sky-500/20', 'bg-indigo-400/15 dark:bg-indigo-500/15', 'bg-cyan-300/15 dark:bg-cyan-500/12'],
+                spring: ['bg-pink-400/15 dark:bg-pink-500/18', 'bg-emerald-400/15 dark:bg-emerald-500/15', 'bg-rose-300/15 dark:bg-rose-400/12'],
+                summer: ['bg-amber-400/15 dark:bg-amber-400/18', 'bg-orange-400/12 dark:bg-amber-500/14', 'bg-yellow-300/15 dark:bg-yellow-400/12'],
+                autumn: ['bg-orange-500/15 dark:bg-orange-500/18', 'bg-amber-500/14 dark:bg-amber-600/15', 'bg-red-400/12 dark:bg-red-500/12'],
+                off: ['bg-indigo-500/12 dark:bg-indigo-600/18', 'bg-violet-500/10 dark:bg-fuchsia-600/12', 'bg-emerald-500/10 dark:bg-teal-500/10']
+            };
+            if (a1 && a2 && a3) {
+                const p = palettes[activeMode];
+                a1.className = `aurora-orb-1 absolute -top-36 -left-24 w-[32rem] h-[32rem] rounded-full ${p[0]} blur-[120px] transition-colors duration-700`;
+                a2.className = `aurora-orb-2 absolute top-1/4 -right-32 w-[34rem] h-[34rem] rounded-full ${p[1]} blur-[130px] transition-colors duration-700`;
+                a3.className = `aurora-orb-1 absolute -bottom-36 left-1/3 w-[30rem] h-[30rem] rounded-full ${p[2]} blur-[120px] transition-colors duration-700`;
+            }
+
+            if (activeMode === 'off') return;
+
+            if (activeMode === 'winter') {
+                // Qorparchalar yog'ishi
+                const count = 28;
+                for (let i = 0; i < count; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'fx-falling text-sky-200 dark:text-sky-100';
+                    const size = 12 + Math.random() * 14;
+                    el.style.left = `${Math.random() * 100}%`;
+                    el.style.fontSize = `${size}px`;
+                    el.style.setProperty('--duration', `${8 + Math.random() * 8}s`);
+                    el.style.setProperty('--delay', `${-Math.random() * 12}s`);
+                    el.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 90}px`);
+                    el.style.setProperty('--fx-opacity', `${0.45 + Math.random() * 0.45}`);
+                    el.textContent = i % 3 === 0 ? '❄' : '•';
+                    layer.appendChild(el);
+                }
+            } else if (activeMode === 'spring') {
+                // Bahorgi gullar va gulbarglar yog'ishi
+                const flowers = ['🌸', '✿', '❀', '🌷'];
+                for (let i = 0; i < 22; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'fx-falling';
+                    const size = 15 + Math.random() * 12;
+                    el.style.left = `${Math.random() * 100}%`;
+                    el.style.fontSize = `${size}px`;
+                    el.style.setProperty('--duration', `${9 + Math.random() * 8}s`);
+                    el.style.setProperty('--delay', `${-Math.random() * 12}s`);
+                    el.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 110}px`);
+                    el.style.setProperty('--fx-opacity', `${0.6 + Math.random() * 0.35}`);
+                    el.textContent = flowers[i % flowers.length];
+                    layer.appendChild(el);
+                }
+
+                // Uchib o'tuvchi qaldirg'ochlar
+                for (let b = 0; b < 5; b++) {
+                    const bird = document.createElement('div');
+                    bird.className = 'fx-swallow';
+                    bird.style.setProperty('--start-y', `${12 + b * 14 + Math.random() * 6}vh`);
+                    bird.style.setProperty('--bird-scale', `${0.75 + (b % 3) * 0.18}`);
+                    bird.style.setProperty('--duration', `${11 + b * 2.5}s`);
+                    bird.style.setProperty('--delay', `${-b * 3.2}s`);
+                    bird.innerHTML = `<span class="fx-swallow-wings inline-flex items-center text-slate-700/75 dark:text-rose-200/80 drop-shadow">
+                        <svg width="26" height="16" viewBox="0 0 32 18" fill="none">
+                            <path d="M16 10C12 4 5 2 1 6C6 6 10 9 13 13L16 16L19 13C22 9 26 6 31 6C27 2 20 4 16 10Z" fill="currentColor"/>
+                        </svg>
+                    </span>`;
+                    layer.appendChild(bird);
+                }
+            } else if (activeMode === 'summer') {
+                // Yozgi shu'la / fireflies
+                for (let i = 0; i < 18; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'fx-firefly';
+                    const size = 6 + Math.random() * 7;
+                    el.style.width = `${size}px`;
+                    el.style.height = `${size}px`;
+                    el.style.left = `${Math.random() * 100}%`;
+                    el.style.top = `${15 + Math.random() * 80}%`;
+                    el.style.setProperty('--duration', `${5 + Math.random() * 6}s`);
+                    el.style.setProperty('--delay', `${-Math.random() * 8}s`);
+                    el.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 60}px`);
+                    el.style.setProperty('--drift-y', `${(Math.random() - 0.5) * 60}px`);
+                    layer.appendChild(el);
+                }
+            } else if (activeMode === 'autumn') {
+                // Kuzgi barglar
+                const leaves = ['🍂', '🍁'];
+                for (let i = 0; i < 20; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'fx-falling';
+                    const size = 15 + Math.random() * 12;
+                    el.style.left = `${Math.random() * 100}%`;
+                    el.style.fontSize = `${size}px`;
+                    el.style.setProperty('--duration', `${9 + Math.random() * 8}s`);
+                    el.style.setProperty('--delay', `${-Math.random() * 12}s`);
+                    el.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 120}px`);
+                    el.style.setProperty('--fx-opacity', `${0.6 + Math.random() * 0.35}`);
+                    el.textContent = leaves[i % leaves.length];
+                    layer.appendChild(el);
+                }
+            }
+        }
+
+        function updateAnimationChoiceUI() {
+            const current = state.settings.animationMode || 'winter';
+            document.querySelectorAll('.anim-choice-btn').forEach(btn => {
+                const active = btn.dataset.anim === current;
+                btn.className = active
+                    ? 'anim-choice-btn btn-press px-3 py-2.5 rounded-xl text-xs font-extrabold border text-left transition cursor-pointer bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/25'
+                    : 'anim-choice-btn btn-press px-3 py-2.5 rounded-xl text-xs font-bold border text-left transition cursor-pointer bg-slate-50 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/80 hover:border-indigo-400';
+            });
+        }
 
         // --- Yordamchi funksiyalar ---
         function uid() {
@@ -770,9 +1152,14 @@
 
         function parseNumber(val) {
             if (typeof val === 'number') return isFinite(val) ? val : 0;
-            const cleaned = String(val || '').replace(/[^\d.-]/g, '');
-            const num = parseFloat(cleaned);
+            const num = parseFloat(String(val || '').replace(/[^\d.-]/g, ''));
             return isFinite(num) ? num : 0;
+        }
+
+        function formatThousands(val) {
+            const digits = String(val || '').replace(/\D/g, '');
+            if (!digits) return '';
+            return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
         }
 
         function formatMoney(num, withSign = false) {
@@ -780,6 +1167,48 @@
             const absFormatted = Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
             const sign = n < 0 ? '-' : (withSign && n > 0 ? '+' : '');
             return `${sign}${absFormatted} ${state.settings.currency}`;
+        }
+
+        function animateMoneyText(elId, targetVal, withSign = false) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            const startVal = animatedValues[elId] ?? 0;
+            const endVal = Number(targetVal) || 0;
+            animatedValues[elId] = endVal;
+
+            if (Math.abs(endVal - startVal) < 1) {
+                el.textContent = formatMoney(endVal, withSign);
+                return;
+            }
+            const duration = 560;
+            const startTime = performance.now();
+            function tick(now) {
+                const progress = Math.min(1, (now - startTime) / duration);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                const current = startVal + (endVal - startVal) * eased;
+                el.textContent = formatMoney(current, withSign);
+                if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        function spawnSparkles(x, y, isPositive = true) {
+            const symbols = isPositive ? ['✦', '◈', '●', '✧'] : ['•', '◆', '◦'];
+            const color = isPositive ? '#10b981' : '#f43f5e';
+            for (let i = 0; i < 8; i++) {
+                const el = document.createElement('span');
+                el.className = 'sparkle-particle font-bold text-sm';
+                el.textContent = symbols[i % symbols.length];
+                el.style.color = color;
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                const angle = (Math.PI * 2 * i) / 8;
+                const dist = 48 + Math.random() * 35;
+                el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+                el.style.setProperty('--dy', `${Math.sin(angle) * dist - 25}px`);
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 900);
+            }
         }
 
         function escapeHtml(str) {
@@ -791,18 +1220,19 @@
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-rose-600 text-white',
-                warning: 'bg-amber-600 text-white',
-                info: 'bg-slate-900 dark:bg-indigo-600 text-white'
+                success: 'bg-emerald-600/95 text-white border border-emerald-400/35 shadow-emerald-950/40',
+                error: 'bg-rose-600/95 text-white border border-rose-400/35 shadow-rose-950/40',
+                warning: 'bg-amber-600/95 text-white border border-amber-400/35 shadow-amber-950/40',
+                info: 'bg-slate-900/95 dark:bg-indigo-600/95 text-white border border-white/15 shadow-indigo-950/40'
             };
             const el = document.createElement('div');
-            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold pointer-events-auto transition-all`;
+            el.className = `toast-anim backdrop-blur-xl ${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold pointer-events-auto transition-all`;
             el.textContent = message;
             container.appendChild(el);
             setTimeout(() => {
                 el.style.opacity = '0';
-                setTimeout(() => el.remove(), 250);
+                el.style.transform = 'translateX(35px)';
+                setTimeout(() => el.remove(), 260);
             }, 3000);
         }
 
@@ -839,13 +1269,12 @@
                         settings: {
                             currency: parsed.settings?.currency || 'so\'m',
                             monthlyLimit: Number(parsed.settings?.monthlyLimit) || 0,
-                            theme: parsed.settings?.theme || 'dark'
+                            theme: parsed.settings?.theme || 'dark',
+                            animationMode: parsed.settings?.animationMode || 'winter'
                         }
                     };
                 }
-            } catch (e) {
-                console.error('LocalStorage o\'qishda xato:', e);
-            }
+            } catch (e) { console.error(e); }
         }
 
         async function syncToCloud(showNotify = false) {
@@ -865,7 +1294,6 @@
                 }, { merge: true });
                 if (showNotify) showToast('Ma\'lumotlar bulutga sinxronlandi!', 'success');
             } catch (err) {
-                console.error(err);
                 if (showNotify) showToast('Bulutga saqlashda xato: ' + err.message, 'error');
             } finally {
                 icon?.classList.remove('animate-spin-slow');
@@ -875,9 +1303,7 @@
         function saveAndSync(showNotify = false) {
             saveLocal();
             renderAll();
-            if (fbDb && currentUser) {
-                syncToCloud(showNotify);
-            }
+            if (fbDb && currentUser) syncToCloud(showNotify);
         }
 
         function updateSyncBadge() {
@@ -887,29 +1313,21 @@
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
                 text.textContent = `Bulut ulangan (${currentUser.email || 'Akkaunt'})`;
             } else if (fbApp) {
-                dot.className = 'w-2 h-2 rounded-full bg-sky-400';
+                dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
                 text.textContent = 'Firebase tayyor (Kirilmagan)';
             } else {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
                 text.textContent = 'Mahalliy xotira (LocalStorage)';
             }
         }
 
         function initFirebaseFromConfig() {
             const rawCfg = localStorage.getItem(FB_CONFIG_KEY);
-            if (!rawCfg) {
-                updateSyncBadge();
-                return;
-            }
+            if (!rawCfg) return updateSyncBadge();
             try {
                 const cfg = JSON.parse(rawCfg);
                 if (!cfg.apiKey || !cfg.projectId) return;
-
-                if (!firebase.apps.length) {
-                    fbApp = firebase.initializeApp(cfg);
-                } else {
-                    fbApp = firebase.app();
-                }
+                fbApp = !firebase.apps.length ? firebase.initializeApp(cfg) : firebase.app();
                 fbAuth = firebase.auth();
                 fbDb = firebase.firestore();
 
@@ -917,15 +1335,9 @@
                     currentUser = user;
                     updateAuthUI();
                     updateSyncBadge();
-
-                    if (unsubscribeFirestore) {
-                        unsubscribeFirestore();
-                        unsubscribeFirestore = null;
-                    }
-
+                    if (unsubscribeFirestore) { unsubscribeFirestore(); unsubscribeFirestore = null; }
                     if (user && fbDb) {
-                        const docRef = fbDb.collection('users').doc(user.uid);
-                        unsubscribeFirestore = docRef.onSnapshot((doc) => {
+                        unsubscribeFirestore = fbDb.collection('users').doc(user.uid).onSnapshot((doc) => {
                             if (doc.exists) {
                                 const d = doc.data();
                                 state.transactions = Array.isArray(d.transactions) ? d.transactions : state.transactions;
@@ -934,6 +1346,7 @@
                                 if (d.settings) {
                                     state.settings = { ...state.settings, ...d.settings };
                                     applyTheme();
+                                    applySeasonalAnimation(state.settings.animationMode);
                                 }
                                 saveLocal();
                                 renderAll();
@@ -941,10 +1354,7 @@
                         });
                     }
                 });
-            } catch (err) {
-                console.error('Firebase init xatosi:', err);
-                showToast('Firebase konfiguratsiyasida xato bor.', 'error');
-            }
+            } catch (err) { showToast('Firebase konfiguratsiyasida xato bor.', 'error'); }
             updateSyncBadge();
         }
 
@@ -952,7 +1362,6 @@
             const userPanel = document.getElementById('auth-user-panel');
             const formsPanel = document.getElementById('auth-forms-panel');
             const emailEl = document.getElementById('auth-user-email');
-
             if (currentUser) {
                 userPanel.classList.remove('hidden');
                 formsPanel.classList.add('hidden');
@@ -963,18 +1372,13 @@
             }
         }
 
-        // --- Davr filtri ---
         function isInTimeframe(dateStr, tf) {
             if (tf === 'all') return true;
             const d = new Date(dateStr + 'T00:00:00');
             if (isNaN(d.getTime())) return true;
             const now = new Date();
-            if (tf === 'yearly') {
-                return d.getFullYear() === now.getFullYear();
-            }
-            if (tf === 'monthly') {
-                return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-            }
+            if (tf === 'yearly') return d.getFullYear() === now.getFullYear();
+            if (tf === 'monthly') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
             if (tf === 'weekly') {
                 const diffDays = (now - d) / (1000 * 60 * 60 * 24);
                 return diffDays >= -1 && diffDays <= 7;
@@ -982,20 +1386,14 @@
             return true;
         }
 
-        // --- Render funksiyalari ---
         function applyTheme() {
-            const html = document.documentElement;
-            if (state.settings.theme === 'dark') {
-                html.classList.add('dark');
-            } else {
-                html.classList.remove('dark');
-            }
+            document.documentElement.classList.toggle('dark', state.settings.theme === 'dark');
         }
 
         function populateCategories() {
             const select = document.getElementById('tx-category');
-            const list = CATEGORIES[currentTxType] || CATEGORIES.expense;
-            select.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            select.innerHTML = (CATEGORIES[currentTxType] || CATEGORIES.expense)
+                .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
         }
 
         function setTxType(type) {
@@ -1005,14 +1403,14 @@
             const subBtn = document.getElementById('btn-submit-tx');
 
             if (type === 'income') {
-                incBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold bg-emerald-600 text-white shadow-sm transition-all cursor-pointer';
-                expBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer';
-                subBtn.className = 'w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/25 transition-all cursor-pointer';
+                incBtn.className = 'btn-press btn-sheen flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/20 transition-all cursor-pointer';
+                expBtn.className = 'btn-press btn-sheen flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer';
+                subBtn.className = 'btn-press btn-sheen w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-lg shadow-emerald-600/25 transition-all cursor-pointer';
                 subBtn.textContent = 'Kirimni Saqlash';
             } else {
-                expBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold bg-rose-600 text-white shadow-sm transition-all cursor-pointer';
-                incBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer';
-                subBtn.className = 'w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-600/25 transition-all cursor-pointer';
+                expBtn.className = 'btn-press btn-sheen flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-md shadow-rose-600/20 transition-all cursor-pointer';
+                incBtn.className = 'btn-press btn-sheen flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer';
+                subBtn.className = 'btn-press btn-sheen w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 shadow-lg shadow-rose-600/25 transition-all cursor-pointer';
                 subBtn.textContent = 'Chiqimni Saqlash';
             }
             populateCategories();
@@ -1022,25 +1420,23 @@
             const totalIncome = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
             const totalExpense = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
             const cashBalance = totalIncome - totalExpense;
-
             const lentDebts = state.debts.filter(d => d.direction === 'lent').reduce((s, d) => s + d.remaining, 0);
             const borrowedDebts = state.debts.filter(d => d.direction === 'borrowed').reduce((s, d) => s + d.remaining, 0);
             const loansDebt = state.loans.reduce((s, l) => s + l.remaining, 0);
-
             const netWorth = cashBalance + lentDebts - borrowedDebts - loansDebt;
 
-            document.getElementById('hero-net-worth').textContent = formatMoney(netWorth, true);
-            document.getElementById('hero-cash-balance').textContent = formatMoney(cashBalance);
-            document.getElementById('hero-lent-debts').textContent = formatMoney(lentDebts);
-            document.getElementById('hero-loans-debt').textContent = formatMoney(loansDebt);
-            document.getElementById('hero-borrowed-debts').textContent = formatMoney(borrowedDebts);
+            animateMoneyText('hero-net-worth', netWorth, true);
+            animateMoneyText('hero-cash-balance', cashBalance);
+            animateMoneyText('hero-lent-debts', lentDebts);
+            animateMoneyText('hero-loans-debt', loansDebt);
+            animateMoneyText('hero-borrowed-debts', borrowedDebts);
 
             const badge = document.getElementById('net-status-badge');
             if (netWorth >= 0) {
-                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Ortiqcha mablag'dasiz</span>`;
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition-all';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>Ortiqcha mablag'dasiz</span>`;
             } else {
-                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/30';
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/30 transition-all';
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span><span>Sof qarz holatida</span>`;
             }
 
@@ -1057,9 +1453,7 @@
                 upcomingCard.classList.remove('hidden');
                 document.getElementById('upcoming-payments-text').textContent =
                     soonLoans.map(l => `${l.name} (${l.dueDay}-sana: ${formatMoney(l.monthlyPayment)})`).join(' • ');
-            } else {
-                upcomingCard.classList.add('hidden');
-            }
+            } else upcomingCard.classList.add('hidden');
 
             const monthlyExpense = state.transactions
                 .filter(t => t.type === 'expense' && isInTimeframe(t.date, 'monthly'))
@@ -1070,26 +1464,14 @@
                 const pct = Math.min(100, Math.round((monthlyExpense / state.settings.monthlyLimit) * 100));
                 document.getElementById('budget-limit-label').textContent = `${pct}%`;
                 document.getElementById('budget-limit-bar').style.width = `${pct}%`;
-                document.getElementById('budget-limit-sub').textContent =
-                    `${formatMoney(monthlyExpense)} / ${formatMoney(state.settings.monthlyLimit)}`;
-            } else {
-                limitCard.classList.add('hidden');
-            }
+                document.getElementById('budget-limit-sub').textContent = `${formatMoney(monthlyExpense)} / ${formatMoney(state.settings.monthlyLimit)}`;
+            } else limitCard.classList.add('hidden');
 
-            if (!upcomingCard.classList.contains('hidden') || !limitCard.classList.contains('hidden')) {
-                banner.classList.remove('hidden');
-            } else {
-                banner.classList.add('hidden');
-            }
+            banner.classList.toggle('hidden', upcomingCard.classList.contains('hidden') && limitCard.classList.contains('hidden'));
         }
 
         function renderPeriodKPIs() {
-            const labels = {
-                weekly: 'Haftalik',
-                monthly: 'Oylik',
-                yearly: 'Yillik',
-                all: 'Umumiy'
-            };
+            const labels = { weekly: 'Haftalik', monthly: 'Oylik', yearly: 'Yillik', all: 'Umumiy' };
             const subtitles = {
                 weekly: 'So\'nggi 7 kunlik daromad va xarajatlar tahlili',
                 monthly: 'Joriy oy bo\'yicha daromad va xarajatlar tahlili',
@@ -1110,9 +1492,9 @@
             const net = incSum - expSum;
             const savRate = incSum > 0 ? Math.round((net / incSum) * 100) : 0;
 
-            document.getElementById('kpi-income').textContent = formatMoney(incSum, true);
-            document.getElementById('kpi-expense').textContent = formatMoney(-expSum);
-            document.getElementById('kpi-net-profit').textContent = formatMoney(net, true);
+            animateMoneyText('kpi-income', incSum, true);
+            animateMoneyText('kpi-expense', -expSum);
+            animateMoneyText('kpi-net-profit', net, true);
             document.getElementById('kpi-income-count').textContent = `${incList.length} ta tushum`;
             document.getElementById('kpi-expense-count').textContent = `${expList.length} ta xarajat`;
             document.getElementById('kpi-savings-rate').textContent = `${savRate}%`;
@@ -1125,6 +1507,14 @@
             const textColor = isDark ? '#cbd5e1' : '#475569';
 
             const flowCtx = document.getElementById('flowChart').getContext('2d');
+            const incGrad = flowCtx.createLinearGradient(0, 0, 0, 220);
+            incGrad.addColorStop(0, '#10b981');
+            incGrad.addColorStop(1, '#059669');
+
+            const expGrad = flowCtx.createLinearGradient(0, 0, 0, 220);
+            expGrad.addColorStop(0, '#f43f5e');
+            expGrad.addColorStop(1, '#e11d48');
+
             if (flowChartInstance) flowChartInstance.destroy();
             flowChartInstance = new Chart(flowCtx, {
                 type: 'bar',
@@ -1132,25 +1522,25 @@
                     labels: ['Kirim', 'Chiqim'],
                     datasets: [{
                         data: [incSum, expSum],
-                        backgroundColor: ['#10b981', '#f43f5e'],
-                        borderRadius: 10
+                        backgroundColor: [incGrad, expGrad],
+                        borderRadius: 14,
+                        barPercentage: 0.56
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: { duration: 750, easing: 'easeOutQuart' },
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { ticks: { color: textColor }, grid: { display: false } },
-                        y: { ticks: { color: textColor }, grid: { color: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)' } }
+                        x: { ticks: { color: textColor, font: { weight: '700' } }, grid: { display: false } },
+                        y: { ticks: { color: textColor }, grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)' } }
                     }
                 }
             });
 
             const catTotals = {};
-            expList.forEach(t => {
-                catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
-            });
+            expList.forEach(t => { catTotals[t.category] = (catTotals[t.category] || 0) + t.amount; });
             const catLabels = Object.keys(catTotals);
             const catValues = Object.values(catTotals);
 
@@ -1163,16 +1553,19 @@
                     datasets: [{
                         data: catValues.length ? catValues : [1],
                         backgroundColor: ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6', '#f97316', '#64748b'],
-                        borderWidth: 0
+                        borderWidth: 0,
+                        hoverOffset: 10
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    cutout: '70%',
+                    animation: { duration: 800, easing: 'easeOutQuart' },
                     plugins: {
                         legend: {
                             position: 'right',
-                            labels: { color: textColor, boxWidth: 10, font: { size: 11 } }
+                            labels: { color: textColor, boxWidth: 10, padding: 12, font: { size: 11, weight: '600' } }
                         }
                     }
                 }
@@ -1197,13 +1590,13 @@
                 return;
             }
 
-            listEl.innerHTML = items.map(t => {
+            listEl.innerHTML = items.map((t, i) => {
                 const isInc = t.type === 'income';
                 return `
-                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800">
+                    <div style="animation-delay:${Math.min(i * 30, 300)}ms" class="list-item-anim flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/90 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.07] border border-slate-200/70 dark:border-white/[0.06] transition">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                                <span class="text-xs font-extrabold px-2 py-0.5 rounded-md ${isInc ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">
+                                <span class="text-[10px] font-extrabold tracking-wide px-2 py-0.5 rounded-md ${isInc ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/20' : 'bg-rose-500/15 text-rose-500 border border-rose-500/20'}">
                                     ${isInc ? 'KIRIM' : 'CHIQIM'}
                                 </span>
                                 <span class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(t.category)}</span>
@@ -1213,11 +1606,11 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-3 shrink-0">
-                            <span class="text-sm font-extrabold ${isInc ? 'text-emerald-500' : 'text-rose-500'}">
+                            <span class="tabular-nums font-display text-sm font-extrabold ${isInc ? 'text-emerald-500' : 'text-rose-500'}">
                                 ${formatMoney(isInc ? t.amount : -t.amount, true)}
                             </span>
                             <button type="button" onclick="deleteTransaction('${t.id}')" title="O'chirish"
-                                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer">
+                                class="btn-press p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
@@ -1233,66 +1626,73 @@
             const totalMon = state.loans.filter(l => l.remaining > 0).reduce((s, l) => s + l.monthlyPayment, 0);
             const activeCnt = state.loans.filter(l => l.remaining > 0).length;
 
-            document.getElementById('loans-total-remaining').textContent = formatMoney(totalRem);
-            document.getElementById('loans-total-monthly').textContent = formatMoney(totalMon);
+            animateMoneyText('loans-total-remaining', totalRem);
+            animateMoneyText('loans-total-monthly', totalMon);
             document.getElementById('loans-active-count').textContent = `${activeCnt} ta`;
 
             const listEl = document.getElementById('loans-list');
             if (!state.loans.length) {
-                listEl.innerHTML = `<div class="bg-white dark:bg-[#111827] rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200/80 dark:border-slate-800">Hozircha kredit yozuvlari yo'q.</div>`;
+                listEl.innerHTML = `<div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200/80 dark:border-white/[0.08]">Hozircha kredit yozuvlari yo'q.</div>`;
                 return;
             }
 
-            listEl.innerHTML = state.loans.map(l => `
-                <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <div class="font-bold text-base text-slate-900 dark:text-white">${escapeHtml(l.name)}</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            Oylik: <strong class="text-indigo-500">${formatMoney(l.monthlyPayment)}</strong> • Har oyning <strong>${l.dueDay}-kuni</strong>
+            const todayDay = new Date().getDate();
+            listEl.innerHTML = state.loans.map((l, i) => {
+                const isSoon = l.remaining > 0 && Math.abs(l.dueDay - todayDay) <= 5;
+                return `
+                    <div style="animation-delay:${Math.min(i * 40, 300)}ms" class="list-item-anim luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border ${isSoon ? 'border-amber-500/40' : 'border-slate-200/80 dark:border-white/[0.08]'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-base text-slate-900 dark:text-white">${escapeHtml(l.name)}</span>
+                                ${isSoon ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 animate-pulse">YAQIN TO'LOV</span>` : ''}
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                Oylik: <strong class="tabular-nums text-indigo-500">${formatMoney(l.monthlyPayment)}</strong> • Har oyning <strong>${l.dueDay}-kuni</strong>
+                            </div>
                         </div>
-                    </div>
-                    <div class="flex items-center gap-2.5">
-                        <div class="text-right mr-2">
-                            <div class="text-xs text-slate-400">Qoldiq</div>
-                            <div class="text-base font-extrabold text-rose-500">${formatMoney(l.remaining)}</div>
-                        </div>
-                        ${l.remaining > 0 ? `
-                            <button type="button" onclick="payLoanInstallment('${l.id}')"
-                                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">
-                                Oylik to'lov
+                        <div class="flex items-center gap-2.5">
+                            <div class="text-right mr-2">
+                                <div class="text-[11px] uppercase tracking-wider text-slate-400">Qoldiq</div>
+                                <div class="tabular-nums font-display text-base font-extrabold text-rose-500">${formatMoney(l.remaining)}</div>
+                            </div>
+                            ${l.remaining > 0 ? `
+                                <button type="button" onclick="payLoanInstallment('${l.id}')"
+                                    class="btn-press btn-sheen px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-sm cursor-pointer">
+                                    Oylik to'lov
+                                </button>
+                            ` : `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/20">Yopilgan</span>`}
+                            <button type="button" onclick="deleteLoan('${l.id}')"
+                                class="btn-press p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
                             </button>
-                        ` : `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-500">Yopilgan</span>`}
-                        <button type="button" onclick="deleteLoan('${l.id}')"
-                            class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                        </button>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function renderDebts() {
             const lentTotal = state.debts.filter(d => d.direction === 'lent').reduce((s, d) => s + d.remaining, 0);
             const borrowedTotal = state.debts.filter(d => d.direction === 'borrowed').reduce((s, d) => s + d.remaining, 0);
 
-            document.getElementById('debts-lent-total').textContent = formatMoney(lentTotal);
-            document.getElementById('debts-borrowed-total').textContent = formatMoney(borrowedTotal);
+            animateMoneyText('debts-lent-total', lentTotal);
+            animateMoneyText('debts-borrowed-total', borrowedTotal);
 
             const listEl = document.getElementById('debts-list');
             if (!state.debts.length) {
-                listEl.innerHTML = `<div class="bg-white dark:bg-[#111827] rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200/80 dark:border-slate-800">Hozircha qarz yozuvlari yo'q.</div>`;
+                listEl.innerHTML = `<div class="luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200/80 dark:border-white/[0.08]">Hozircha qarz yozuvlari yo'q.</div>`;
                 return;
             }
 
-            listEl.innerHTML = state.debts.map(d => {
+            listEl.innerHTML = state.debts.map((d, i) => {
                 const isLent = d.direction === 'lent';
                 return `
-                    <div class="bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div style="animation-delay:${Math.min(i * 40, 300)}ms" class="list-item-anim luxe-card bg-white/95 dark:bg-[#0c1222]/90 rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${isLent ? 'bg-sky-500/15 text-sky-500' : 'bg-amber-500/15 text-amber-500'}">
+                                <span class="text-[10px] font-extrabold tracking-wide px-2 py-0.5 rounded-md ${isLent ? 'bg-sky-500/15 text-sky-500 border border-sky-500/20' : 'bg-amber-500/15 text-amber-500 border border-amber-500/20'}">
                                     ${isLent ? 'MEN BERDIM' : 'MEN OLDIM'}
                                 </span>
                                 <span class="font-bold text-base text-slate-900 dark:text-white">${escapeHtml(d.person)}</span>
@@ -1304,17 +1704,17 @@
                         </div>
                         <div class="flex items-center gap-2.5">
                             <div class="text-right mr-2">
-                                <div class="text-xs text-slate-400">Qoldiq</div>
-                                <div class="text-base font-extrabold ${isLent ? 'text-sky-500' : 'text-amber-500'}">${formatMoney(d.remaining)}</div>
+                                <div class="text-[11px] uppercase tracking-wider text-slate-400">Qoldiq</div>
+                                <div class="tabular-nums font-display text-base font-extrabold ${isLent ? 'text-sky-500' : 'text-amber-500'}">${formatMoney(d.remaining)}</div>
                             </div>
                             ${d.remaining > 0 ? `
                                 <button type="button" onclick="openDebtPayModal('${d.id}')"
-                                    class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">
+                                    class="btn-press btn-sheen px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-sm cursor-pointer">
                                     To'lov kiritish
                                 </button>
-                            ` : `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-500">Yopilgan</span>`}
+                            ` : `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/20">Yopilgan</span>`}
                             <button type="button" onclick="deleteDebt('${d.id}')"
-                                class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer">
+                                class="btn-press p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
@@ -1326,22 +1726,19 @@
         }
 
         function renderSettingsInputs() {
+            updateAnimationChoiceUI();
             document.getElementById('pref-currency').value = state.settings.currency;
-            document.getElementById('pref-monthly-limit').value = state.settings.monthlyLimit || '';
-            document.querySelectorAll('.currency-unit-label').forEach(el => {
-                el.textContent = state.settings.currency;
-            });
+            document.getElementById('pref-monthly-limit').value = state.settings.monthlyLimit ? formatThousands(state.settings.monthlyLimit) : '';
+            document.querySelectorAll('.currency-unit-label').forEach(el => { el.textContent = state.settings.currency; });
 
             const rawCfg = localStorage.getItem(FB_CONFIG_KEY);
             if (rawCfg) {
                 try {
                     const c = JSON.parse(rawCfg);
-                    document.getElementById('fb-apiKey').value = c.apiKey || '';
-                    document.getElementById('fb-authDomain').value = c.authDomain || '';
-                    document.getElementById('fb-projectId').value = c.projectId || '';
-                    document.getElementById('fb-storageBucket').value = c.storageBucket || '';
-                    document.getElementById('fb-messagingSenderId').value = c.messagingSenderId || '';
-                    document.getElementById('fb-appId').value = c.appId || '';
+                    ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'].forEach(k => {
+                        const input = document.getElementById(`fb-${k}`);
+                        if (input) input.value = c[k] || '';
+                    });
                 } catch (_) {}
             }
         }
@@ -1376,23 +1773,15 @@
             const loan = state.loans.find(l => l.id === id);
             if (!loan || loan.remaining <= 0) return;
             const payAmt = Math.min(loan.remaining, loan.monthlyPayment);
-            openConfirm(
-                'Kredit oylik to\'lovi',
-                `${loan.name} uchun ${formatMoney(payAmt)} to'lov kiritilsinmi?`,
-                () => {
-                    loan.remaining = Math.max(0, loan.remaining - payAmt);
-                    state.transactions.push({
-                        id: uid(),
-                        type: 'expense',
-                        amount: payAmt,
-                        category: 'Kredit / Nasiya',
-                        date: new Date().toISOString().slice(0, 10),
-                        note: `Kredit to'lovi: ${loan.name}`
-                    });
-                    saveAndSync(false);
-                    showToast('Kredit to\'lovi qayd etildi', 'success');
-                }
-            );
+            openConfirm('Kredit oylik to\'lovi', `${loan.name} uchun ${formatMoney(payAmt)} to'lov kiritilsinmi?`, () => {
+                loan.remaining = Math.max(0, loan.remaining - payAmt);
+                state.transactions.push({
+                    id: uid(), type: 'expense', amount: payAmt, category: 'Kredit / Nasiya',
+                    date: new Date().toISOString().slice(0, 10), note: `Kredit to'lovi: ${loan.name}`
+                });
+                saveAndSync(false);
+                showToast('Kredit to\'lovi qayd etildi', 'success');
+            });
         };
 
         window.deleteDebt = function(id) {
@@ -1409,7 +1798,7 @@
             activeDebtPayId = id;
             document.getElementById('debt-modal-title').textContent = `${debt.person} — To'lov kiritish`;
             document.getElementById('debt-modal-desc').textContent = `Qolgan qarz summasi: ${formatMoney(debt.remaining)}`;
-            document.getElementById('debt-pay-amount').value = debt.remaining;
+            document.getElementById('debt-pay-amount').value = formatThousands(debt.remaining);
             const modal = document.getElementById('debt-pay-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1426,29 +1815,67 @@
             currentNav = navName;
             ['dashboard', 'loans', 'debts', 'settings'].forEach(v => {
                 const el = document.getElementById(`view-${v}`);
-                if (v === navName) el.classList.remove('hidden');
-                else el.classList.add('hidden');
+                if (v === navName) {
+                    el.classList.remove('hidden');
+                    el.classList.remove('view-enter');
+                    void el.offsetWidth;
+                    el.classList.add('view-enter');
+                } else {
+                    el.classList.add('hidden');
+                }
             });
 
             document.querySelectorAll('.main-nav-btn').forEach(btn => {
                 const active = btn.dataset.nav === navName;
                 btn.className = active
-                    ? 'main-nav-btn flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm transition-all whitespace-nowrap cursor-pointer'
-                    : 'main-nav-btn flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer';
+                    ? 'main-nav-btn btn-press flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-gradient-to-r dark:from-indigo-600 dark:to-violet-600 text-indigo-600 dark:text-white shadow-sm transition-all whitespace-nowrap cursor-pointer'
+                    : 'main-nav-btn btn-press flex-1 lg:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer';
             });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             loadLocal();
             applyTheme();
+            applySeasonalAnimation(state.settings.animationMode);
             document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
             setTxType('expense');
             initFirebaseFromConfig();
             renderAll();
 
-            document.querySelectorAll('.main-nav-btn').forEach(btn => {
-                btn.addEventListener('click', () => switchNav(btn.dataset.nav));
+            document.querySelectorAll('.money-input').forEach(input => {
+                input.addEventListener('input', () => {
+                    input.value = formatThousands(input.value);
+                });
             });
+
+            // Interactive animation mode buttons in Settings (live preview + state update)
+            document.querySelectorAll('.anim-choice-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.settings.animationMode = btn.dataset.anim;
+                    updateAnimationChoiceUI();
+                    applySeasonalAnimation(state.settings.animationMode);
+                    saveAndSync(false);
+                });
+            });
+
+            const heroCard = document.getElementById('hero-vault-card');
+            if (heroCard) {
+                heroCard.addEventListener('mousemove', (e) => {
+                    const rect = heroCard.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    heroCard.style.setProperty('--mouse-x', `${x}px`);
+                    heroCard.style.setProperty('--mouse-y', `${y}px`);
+                    const rotateX = ((y / rect.height) - 0.5) * -3.2;
+                    const rotateY = ((x / rect.width) - 0.5) * 3.2;
+                    heroCard.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+                heroCard.addEventListener('mouseleave', () => {
+                    heroCard.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg)';
+                });
+            }
+
+            document.querySelectorAll('.main-nav-btn').forEach(btn => btn.addEventListener('click', () => switchNav(btn.dataset.nav)));
             document.getElementById('header-sync-badge').addEventListener('click', () => switchNav('settings'));
 
             document.querySelectorAll('.timeframe-btn').forEach(btn => {
@@ -1457,10 +1884,11 @@
                     document.querySelectorAll('.timeframe-btn').forEach(b => {
                         const isSel = b.dataset.timeframe === currentTimeframe;
                         b.className = isSel
-                            ? 'timeframe-btn px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm transition-all whitespace-nowrap cursor-pointer'
-                            : 'timeframe-btn px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer';
+                            ? 'timeframe-btn btn-press px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-gradient-to-r dark:from-indigo-600 dark:to-violet-600 text-indigo-600 dark:text-white shadow-sm transition-all whitespace-nowrap cursor-pointer'
+                            : 'timeframe-btn btn-press px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all whitespace-nowrap cursor-pointer';
                     });
                     renderPeriodKPIs();
+                    renderTransactions();
                 });
             });
 
@@ -1470,19 +1898,15 @@
             document.getElementById('transaction-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const amount = parseNumber(document.getElementById('tx-amount').value);
-                if (amount <= 0) {
-                    showToast('Summa 0 dan katta bo\'lishi kerak!', 'warning');
-                    return;
-                }
-                const tx = {
-                    id: uid(),
-                    type: currentTxType,
-                    amount,
+                if (amount <= 0) return showToast('Summa 0 dan katta bo\'lishi kerak!', 'warning');
+                state.transactions.push({
+                    id: uid(), type: currentTxType, amount,
                     category: document.getElementById('tx-category').value,
                     date: document.getElementById('tx-date').value || new Date().toISOString().slice(0, 10),
                     note: document.getElementById('tx-note').value.trim()
-                };
-                state.transactions.push(tx);
+                });
+                const rect = document.getElementById('btn-submit-tx').getBoundingClientRect();
+                spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, currentTxType === 'income');
                 document.getElementById('tx-amount').value = '';
                 document.getElementById('tx-note').value = '';
                 saveAndSync(false);
@@ -1499,7 +1923,6 @@
                 const monthlyPayment = parseNumber(document.getElementById('loan-monthly').value);
                 const dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById('loan-due-day').value, 10) || 1));
                 if (!name || remaining <= 0) return;
-
                 state.loans.push({ id: uid(), name, remaining, monthlyPayment, dueDay });
                 e.target.reset();
                 document.getElementById('loan-due-day').value = 10;
@@ -1515,7 +1938,6 @@
                 const dueDate = document.getElementById('debt-due-date').value;
                 const note = document.getElementById('debt-note').value.trim();
                 if (!person || amount <= 0) return;
-
                 state.debts.push({ id: uid(), direction, person, total: amount, remaining: amount, dueDate, note });
                 e.target.reset();
                 saveAndSync(false);
@@ -1529,19 +1951,14 @@
                 const debt = state.debts.find(d => d.id === activeDebtPayId);
                 if (!debt) return;
                 const payAmt = Math.min(debt.remaining, parseNumber(document.getElementById('debt-pay-amount').value));
-                const syncTx = document.getElementById('debt-pay-sync-tx').checked;
                 if (payAmt <= 0) return;
-
                 debt.remaining = Math.max(0, debt.remaining - payAmt);
-                if (syncTx) {
+                if (document.getElementById('debt-pay-sync-tx').checked) {
                     const isLent = debt.direction === 'lent';
                     state.transactions.push({
-                        id: uid(),
-                        type: isLent ? 'income' : 'expense',
-                        amount: payAmt,
+                        id: uid(), type: isLent ? 'income' : 'expense', amount: payAmt,
                         category: isLent ? 'Qarz qaytdi' : 'Qarz to\'lovi',
-                        date: new Date().toISOString().slice(0, 10),
-                        note: `Qarz hisob-kitobi: ${debt.person}`
+                        date: new Date().toISOString().slice(0, 10), note: `Qarz hisob-kitobi: ${debt.person}`
                     });
                 }
                 closeDebtPayModal();
@@ -1566,66 +1983,42 @@
             document.getElementById('btn-export-csv').addEventListener('click', () => {
                 const rows = [['Sana', 'Tur', 'Kategoriya', 'Summa', 'Valyuta', 'Izoh']];
                 state.transactions.forEach(t => {
-                    rows.push([
-                        t.date,
-                        t.type === 'income' ? 'Kirim' : 'Chiqim',
-                        t.category,
-                        t.amount,
-                        state.settings.currency,
-                        `"${(t.note || '').replace(/"/g, '""')}"`
-                    ]);
+                    rows.push([t.date, t.type === 'income' ? 'Kirim' : 'Chiqim', t.category, t.amount, state.settings.currency, `"${(t.note || '').replace(/"/g, '""')}"`]);
                 });
-                const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
-                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const blob = new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url;
-                a.download = `moliya-nazorat-${new Date().toISOString().slice(0, 10)}.csv`;
-                a.click();
+                a.href = url; a.download = `moliya-nazorat-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
                 URL.revokeObjectURL(url);
                 showToast('CSV fayl yuklab olindi!', 'success');
             });
 
             document.getElementById('firebase-config-form').addEventListener('submit', (e) => {
                 e.preventDefault();
-                const cfg = {
-                    apiKey: document.getElementById('fb-apiKey').value.trim(),
-                    authDomain: document.getElementById('fb-authDomain').value.trim(),
-                    projectId: document.getElementById('fb-projectId').value.trim(),
-                    storageBucket: document.getElementById('fb-storageBucket').value.trim(),
-                    messagingSenderId: document.getElementById('fb-messagingSenderId').value.trim(),
-                    appId: document.getElementById('fb-appId').value.trim()
-                };
+                const cfg = {};
+                ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'].forEach(k => {
+                    cfg[k] = document.getElementById(`fb-${k}`).value.trim();
+                });
                 localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
                 initFirebaseFromConfig();
                 showToast('Firebase kalitlari saqlandi!', 'success');
             });
 
             document.getElementById('btn-google-signin').addEventListener('click', async () => {
-                if (!fbAuth) {
-                    showToast('Avval Firebase kalitlarini kiriting va saqlang.', 'warning');
-                    return;
-                }
+                if (!fbAuth) return showToast('Avval Firebase kalitlarini kiriting va saqlang.', 'warning');
                 try {
-                    const provider = new firebase.auth.GoogleAuthProvider();
-                    await fbAuth.signInWithPopup(provider);
+                    await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
                     showToast('Google orqali muvaffaqiyatli kirdingiz!', 'success');
-                } catch (err) {
-                    showToast('Google kirish xatosi: ' + err.message, 'error');
-                }
+                } catch (err) { showToast('Google kirish xatosi: ' + err.message, 'error'); }
             });
 
             document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (!fbAuth) return showToast('Avval Firebase kalitlarini saqlang.', 'warning');
-                const email = document.getElementById('auth-email').value.trim();
-                const pass = document.getElementById('auth-password').value;
                 try {
-                    await fbAuth.signInWithEmailAndPassword(email, pass);
+                    await fbAuth.signInWithEmailAndPassword(document.getElementById('auth-email').value.trim(), document.getElementById('auth-password').value);
                     showToast('Tizimga kirdingiz!', 'success');
-                } catch (err) {
-                    showToast('Kirish xatosi: ' + err.message, 'error');
-                }
+                } catch (err) { showToast('Kirish xatosi: ' + err.message, 'error'); }
             });
 
             document.getElementById('btn-email-register').addEventListener('click', async () => {
@@ -1636,9 +2029,7 @@
                 try {
                     await fbAuth.createUserWithEmailAndPassword(email, pass);
                     showToast('Akkaunt yaratildi va tizimga kirdingiz!', 'success');
-                } catch (err) {
-                    showToast('Ro\'yxatdan o\'tish xatosi: ' + err.message, 'error');
-                }
+                } catch (err) { showToast('Ro\'yxatdan o\'tish xatosi: ' + err.message, 'error'); }
             });
 
             document.getElementById('btn-auth-logout').addEventListener('click', async () => {
@@ -1651,17 +2042,16 @@
                 e.preventDefault();
                 state.settings.currency = document.getElementById('pref-currency').value;
                 state.settings.monthlyLimit = parseNumber(document.getElementById('pref-monthly-limit').value);
+                applySeasonalAnimation(state.settings.animationMode);
                 saveAndSync(false);
-                showToast('Sozlamalar saqlandi!', 'success');
+                showToast('Sozlamalar va animatsiya saqlandi!', 'success');
             });
 
             document.getElementById('btn-export-json').addEventListener('click', () => {
                 const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url;
-                a.download = `moliya-nazorat-backup-${new Date().toISOString().slice(0, 10)}.json`;
-                a.click();
+                a.href = url; a.download = `moliya-nazorat-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
                 URL.revokeObjectURL(url);
                 showToast('JSON zahira nusxasi saqlandi!', 'success');
             });
@@ -1681,28 +2071,21 @@
                             settings: { ...state.settings, ...(imported.settings || {}) }
                         };
                         applyTheme();
+                        applySeasonalAnimation(state.settings.animationMode);
                         saveAndSync(true);
                         showToast('Ma\'lumotlar tiklandi!', 'success');
-                    } catch (err) {
-                        showToast('JSON faylni o\'qishda xato: ' + err.message, 'error');
-                    }
+                    } catch (err) { showToast('JSON faylni o\'qishda xato: ' + err.message, 'error'); }
                 };
                 reader.readAsText(file);
                 e.target.value = '';
             });
 
             document.getElementById('btn-reset-all').addEventListener('click', () => {
-                openConfirm(
-                    'Barcha ma\'lumotlarni tozalash',
-                    'Barcha kirim/chiqim, kredit va qarz yozuvlari mahalliy xotiradan o\'chiriladi. Davom etasizmi?',
-                    () => {
-                        state.transactions = [];
-                        state.loans = [];
-                        state.debts = [];
-                        saveAndSync(false);
-                        showToast('Mahalliy ma\'lumotlar tozalandi.', 'info');
-                    }
-                );
+                openConfirm('Barcha ma\'lumotlarni tozalash', 'Barcha kirim/chiqim, kredit va qarz yozuvlari mahalliy xotiradan o\'chiriladi. Davom etasizmi?', () => {
+                    state.transactions = []; state.loans = []; state.debts = [];
+                    saveAndSync(false);
+                    showToast('Mahalliy ma\'lumotlar tozalandi.', 'info');
+                });
             });
         });
     </script>
